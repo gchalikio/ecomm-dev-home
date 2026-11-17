@@ -38,11 +38,11 @@ journey. Success is an end-to-end service, not a "physical" radio button on a ch
 - **Online voucher purchase is live in `online-voucher-service`** (gift-cards.phorest.com, Ruby on Jets). Stripe
   PaymentIntent → webhook → `CreateCorePurchase` posts a Memento purchase with a voucher line; Memento generates a random
   serial; `VoucherServiceBean` emails the recipient (serial rendered as CODE_39 barcode) and notifies the salon.
-- **OGV** — moving voucher purchase into `phorest-ecomm` + `phorest-me-backend` (PHAB) — exists only as unmerged spikes:
-  `spike/E20-7/ogv-impl` (phorest-ecomm: `VoucherPurchaseScreen`, `VoucherRecipientForm`, `VoucherAmountPicker`,
-  `pages/[subdomain]/buy/voucher.tsx`) and `spike/E20-7/ogv-endpoints` (PHAB: `BasketVoucherItem` type `VOUCHER` with
-  `recipient_email/name`, `sender_name`, `send_option`, `serial_number`, `client_card_ref`; `GET /api/voucher_config`;
-  Memento basket payload).
+- **OGV is live on master**: voucher purchase moved into `phorest-ecomm` (`apps/website/pages/[subdomain]/buy/voucher/`
+  index + customise; E20-496, E20-762 gift vouchers index, E20-763 campaign vouchers, E20-786 BNPL) and PHAB
+  (`engines/online_booking_api`: `BasketVoucherItem`, `voucher_configs_controller` / `FetchVoucherConfig`, Phorest Pay
+  basket voucher payment; vouchers marked sold `ONLINE`). E20-882 rejects online voucher payments before a voucher's
+  redeemable-from date.
 - **Memento `Voucher`** (`mem_voucher`): the **serial is the barcode** — no separate identifier. In-salon staff scan a
   card straight into the serial at sale time. Serial is unique per business (`VoucherUniqueSerialNumberManager`).
   `VoucherDataTransmuterImpl.mergeEntity` treats serial as immutable by convention, but `VoucherArchiveManager` already
@@ -71,8 +71,7 @@ Chosen: **A**, because "less is more if we can reuse" — it touches the fewest 
 
 ### 1. Purchase — `phorest-ecomm` + PHAB (on top of OGV)
 
-Physical cards ship as part of OGV in `phorest-ecomm`, not in `online-voucher-service`. OGV landing is therefore a
-prerequisite (see Risks).
+Physical cards extend the live OGV purchase in `phorest-ecomm` + PHAB. `online-voucher-service` is untouched.
 
 - Voucher purchase screen gets a **digital / physical** choice, shown only when the branch has physical cards enabled.
 - Physical adds: recipient name, delivery address, shipping option with price, and a total including shipping before payment.
@@ -167,8 +166,6 @@ No change. The card's barcode is the voucher's serial, so the existing Voucher p
 
 ## Risks
 
-- **OGV must land before or with this.** If OGV slips, physical cards slip with it. Mitigation: build the Memento
-  endpoint and desktop Link card action first — they don't depend on which purchase site calls them.
 - **Vouchers section permission.** Needs `vouchers.view`; linking should need an edit-level voucher permission —
   confirm Penzone's central team has it.
 - **Random serial before linking.** Staff could find and redeem it in-salon before the card is linked. Low risk; the
