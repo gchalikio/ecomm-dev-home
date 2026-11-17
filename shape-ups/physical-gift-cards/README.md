@@ -9,11 +9,11 @@ A customer buys a physical gift card online. Staff scan a real card to link it t
 | Thing | Where | For |
 |---|---|---|
 | Design doc | [design.md](design.md) | Builders: what exists, the approach, what changes per repo, open decisions |
-| Team visual | [visual.html](visual.html) · [artifact](https://claude.ai/artifact/D6dEcFb1s3nkUuUhhp1fUu) | The meeting: journey, the serial-relink mechanism, repos, approaches, open questions |
-| Clickable prototype | [prototype.html](prototype.html) · [artifact](https://claude.ai/artifact/HG3v8Ux4MrLKBks8wFm9Hz) | Customers and salons: purchase flow (steps 1–5), salon fulfilment (6–7), redeem (8). `#salon-list` opens the salon side |
+| Team visual | [share/physical-gift-cards-visual.html](../../share/physical-gift-cards-visual.html) | The meeting: journey, the serial-relink mechanism, repos, approaches, open questions |
+| Clickable prototype | [share/physical-gift-cards-prototype.html](../../share/physical-gift-cards-prototype.html) | Customers and salons: purchase flow (steps 1–5), salon fulfilment (6–7), redeem (8). `#salon-list` opens the salon side |
 | Ember spike | `~/development/my-phorest-ember-physical-cards`, branch `spike/physical-gift-cards` (local) | The real app with Mirage data: badges, Awaiting card filter, Physical Cards tab, Link card / Mark as sent / messages on the voucher page |
 
-The artifacts are private to the person who made them. They have to be shared from each page's Share menu before others can open them.
+Open the `share/` files in any browser: double-click after cloning, or drop them in Slack or Drive. `visual.html` and `prototype.html` here are the sources; run `tools/export-pages` after editing them.
 
 ## What the code told us
 

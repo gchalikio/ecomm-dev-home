@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+mkdir -p share
+
+page() {
+  local src="$1" out="$2"
+  {
+    printf '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<style>body{margin:0}img{max-width:100%%}[hidden]{display:none!important}</style>\n'
+    sed -e 's#https://claude.ai/artifact/HG3v8Ux4MrLKBks8wFm9Hz#physical-gift-cards-prototype.html#g' \
+        -e 's#https://claude.ai/artifact/D6dEcFb1s3nkUuUhhp1fUu#physical-gift-cards-visual.html#g' \
+        -e 's#https://claude.ai/artifact/A2gGKzBnupapmzaRmSwPha#handover.html#g' "$src"
+    printf '\n</html>\n'
+  } > "share/$out"
+  echo "share/$out"
+}
+
+page handover.html handover.html
+page shape-ups/physical-gift-cards/prototype.html physical-gift-cards-prototype.html
+page shape-ups/physical-gift-cards/visual.html physical-gift-cards-visual.html

@@ -1,0 +1,1188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Physical Gift Card Checkout</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: a prototype toolbar on top, then a faithful phorest-ecomm web screen (1024px container, sticky tally footer). Single light theme on purpose: it mirrors the live product, which has no dark mode. */
+:root {
+  color-scheme: light;
+  --main: #7b2e9b;
+  --main-ink: #ffffff;
+  --n0: #ffffff;
+  --n05: #f7f8f9;
+  --n1: #e6e9ed;
+  --n2: #ced4dd;
+  --n3: #b5becd;
+  --n4: #9ca8bc;
+  --n5: #7e8da7;
+  --n6: #5b6c86;
+  --n7: #3f4c5e;
+  --n8: #252b36;
+  --n9: #090b0d;
+  --success: #2ecc71;
+  --error: #d63649;
+  --info1: #d5f4ff;
+  --info5: #eaf9ff;
+  --info8: #00384d;
+  --info: #027ba8;
+  --proto-bg: #14171c;
+  --proto-fg: #e9ecf1;
+  --proto-muted: #9aa3b2;
+  --font: "Montserrat", "Helvetica Neue", Arial, sans-serif;
+  --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--n05); color: var(--n8); font-family: var(--font); font-size: 14px; }
+button, input, select, textarea { font-family: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--main); outline-offset: 2px; }
+
+/* Prototype toolbar */
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 60; background: var(--proto-bg); }
+.proto {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 50; background: var(--proto-bg); color: var(--proto-fg);
+  font-family: var(--font-ui); font-size: 13px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 8px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;
+}
+.proto .tag { background: #f5b83d; color: #1d1600; font-weight: 600; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 4px; }
+.proto .steps { display: flex; gap: 4px; flex-wrap: wrap; }
+.proto .steps button, .proto .seg button, .proto .plain {
+  background: transparent; color: var(--proto-muted); border: 1px solid #2c323c; border-radius: 6px; padding: 4px 9px; font-size: 12px; font-family: var(--font-ui);
+}
+.proto .steps button[aria-current="step"], .proto .seg button[aria-pressed="true"] { color: var(--proto-fg); border-color: #5b6474; background: #222833; }
+.proto .spacer { flex: 1; }
+.proto label { display: inline-flex; align-items: center; gap: 6px; color: var(--proto-muted); }
+.proto input[type="color"] { width: 28px; height: 22px; border: 1px solid #2c323c; border-radius: 4px; background: none; padding: 0; }
+.proto .seg { display: inline-flex; gap: 4px; }
+
+/* Stage: desktop or framed mobile */
+.stage { display: flex; justify-content: center; }
+.device { width: 100%; background: var(--n05); min-height: calc(100vh - 44px); }
+.mobile .stage { padding-block: 24px; }
+.mobile .device { width: 390px; max-width: 100%; min-height: 760px; border: 10px solid #1d2026; border-radius: 36px; overflow: hidden; position: relative; box-shadow: 0 20px 60px rgba(20,23,28,.25); }
+
+/* Salon site header */
+.site-head { background: var(--n0); border-bottom: 1px solid var(--n1); }
+.site-head .in { max-width: 1024px; margin: 0 auto; height: 72px; display: flex; align-items: center; gap: 24px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.site-name { font-size: 18px; font-weight: 600; color: var(--n9); }
+.site-nav { margin-left: auto; display: flex; gap: 24px; font-size: 14px; font-weight: 500; color: var(--n7); }
+.hamburger { display: none; width: 24px; height: 24px; color: var(--main); }
+.mobile .site-nav, .narrow .site-nav { display: none; }
+.mobile .hamburger, .narrow .hamburger { display: block; }
+.mobile .site-head .in, .narrow .site-head .in { height: 56px; justify-content: space-between; }
+.mobile .site-name, .narrow .site-name { font-size: 16px; }
+
+/* Screen header (WebHeader) */
+.web-head { background: var(--n0); border-bottom: 1px solid var(--n3); }
+.web-head .in { max-width: 1024px; margin: 0 auto; padding: 16px; display: grid; grid-template-columns: 26px 1fr 26px; align-items: center; }
+.web-head h1 { margin: 0; text-align: center; font-size: 16px; font-weight: 600; line-height: 20px; color: var(--n8); }
+.back { background: none; border: 0; padding: 0; color: var(--n8); width: 26px; height: 26px; display: grid; place-items: center; }
+.back[hidden] { display: none !important; }
+
+.container { max-width: 1024px; margin: 8px auto 0; }
+.screen { padding: 24px 16px 140px; display: grid; gap: 24px; }
+.section { display: grid; gap: 12px; }
+.h-sec { font-size: 16px; font-weight: 600; line-height: 20px; margin: 0; color: var(--n8); }
+.body2 { font-size: 14px; line-height: 17px; color: var(--n7); margin: 0; }
+.body3 { font-size: 12px; line-height: 15px; color: var(--n6); margin: 0; }
+.divider { height: 8px; background: var(--n1); margin-inline: -16px; }
+
+/* Shop list */
+.vcard { background: var(--n0); border: 1px solid var(--n4); border-radius: 12px; padding: 12px; display: grid; gap: 12px; }
+.vcard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.vcard h3 { margin: 0; font-size: 16px; font-weight: 600; }
+.pill { justify-self: start; background: var(--info1); color: var(--info8); font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; }
+.pill.new { background: var(--main); color: var(--main-ink); }
+.btn-outline { height: 44px; border-radius: 6px; border: 1px solid var(--main); background: var(--n0); color: var(--main); font-size: 16px; font-weight: 600; }
+
+/* Gift card art */
+.art { position: relative; aspect-ratio: 1.586; border-radius: 12px; overflow: hidden; background: var(--main); color: #fff; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; max-width: 100%; }
+.art::before { content: ""; position: absolute; inset: 0; background:
+  radial-gradient(120% 90% at 100% 0%, rgba(255,255,255,.22), transparent 55%),
+  radial-gradient(90% 80% at 0% 100%, rgba(0,0,0,.22), transparent 60%); }
+.art .ribbon-v { position: absolute; top: 0; bottom: 0; right: 22%; width: 14px; background: rgba(255,255,255,.28); }
+.art .ribbon-h { position: absolute; left: 0; right: 0; top: 38%; height: 14px; background: rgba(255,255,255,.28); }
+.art .bow { position: absolute; right: calc(22% - 17px); top: calc(38% - 14px); width: 48px; height: 40px; }
+.art > * { position: relative; }
+.art .badge { align-self: flex-start; display: inline-flex; gap: 6px; align-items: center; background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.35); border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 600; }
+.art .val { font-size: 32px; font-weight: 700; line-height: 1; }
+.art .for { font-size: 13px; font-weight: 500; opacity: .9; }
+.art .salon { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
+.art.physical { box-shadow: 0 10px 24px rgba(37,43,54,.25), inset 0 0 0 1px rgba(255,255,255,.15); }
+.art .chip { position: absolute; right: 16px; bottom: 16px; font-size: 11px; font-weight: 600; background: #fff; color: var(--main); padding: 3px 8px; border-radius: 4px; }
+.art.small { padding: 8px; border-radius: 6px; }
+.art.small .badge, .art.small .for, .art.small .salon, .art.small .chip { display: none; }
+.art.small .val { font-size: 13px; }
+.art.small .bow { width: 20px; height: 18px; right: calc(22% - 7px); top: calc(38% - 6px); }
+.art.small .ribbon-v { width: 5px; } .art.small .ribbon-h { height: 5px; }
+
+.card-back { aspect-ratio: 1.586; border-radius: 12px; background: #f1f3f6; border: 1px solid var(--n2); padding: 14px; display: grid; grid-template-rows: auto 1fr auto; gap: 8px; color: var(--n6); font-size: 11px; }
+.card-back .stripe { height: 44px; border-radius: 4px; border: 1.5px dashed var(--n4); display: grid; place-items: center; font-weight: 600; color: var(--n6); background: repeating-linear-gradient(90deg, transparent 0 6px, rgba(156,168,188,.12) 6px 8px); }
+.preview { display: grid; grid-template-columns: 1fr; gap: 12px; max-width: 420px; }
+.preview.two { grid-template-columns: 1.2fr 1fr; max-width: 560px; align-items: end; }
+.preview .cap { font-size: 12px; color: var(--n6); }
+
+/* Format toggle (new) */
+.formats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.format { text-align: left; background: var(--n0); border: 1px solid var(--n4); border-radius: 8px; padding: 14px; display: grid; gap: 4px; color: var(--n8); position: relative; }
+.format .t { font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.format .d { font-size: 12px; color: var(--n6); line-height: 15px; }
+.format[aria-pressed="true"] { border: 2px solid var(--main); padding: 13px; background: color-mix(in srgb, var(--main) 6%, white); }
+.format[aria-pressed="true"] .t { color: var(--main); }
+.format svg { width: 20px; height: 20px; flex: none; }
+
+/* Amount picker */
+.amounts { display: grid; gap: 8px; }
+.amount { height: 64px; border-radius: 8px; border: 1px solid var(--n4); background: var(--n0); font-size: 18px; font-weight: 600; color: var(--n8); display: flex; align-items: center; justify-content: center; }
+.amount[aria-pressed="true"] { background: var(--main); border-color: var(--main); color: var(--main-ink); }
+.desk-amounts .amounts { grid-template-columns: repeat(3, 1fr); }
+
+/* Form */
+.field { display: grid; gap: 6px; min-width: 0; }
+.field label { font-size: 14px; font-weight: 600; color: var(--n8); display: flex; justify-content: space-between; }
+.field label .opt { font-weight: 400; color: var(--n6); }
+.field input, .field select, .field textarea { height: 40px; border-radius: 4px; border: 1px solid var(--n4); padding: 0 12px; font-size: 14px; color: var(--n8); background: var(--n0); width: 100%; }
+.field textarea { height: 88px; padding: 10px 12px; resize: none; }
+.field .help { font-size: 12px; color: var(--n6); }
+.field .err { font-size: 12px; color: var(--error); }
+.field.invalid input, .field.invalid select { border-color: var(--error); }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.row3 { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 12px; }
+.prefix { position: relative; }
+.prefix span { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--n6); font-size: 14px; }
+.prefix input { padding-left: 24px; }
+
+.toggle { display: inline-flex; height: 32px; border: 1px solid var(--main); border-radius: 200px; overflow: hidden; justify-self: start; }
+.toggle button { border: 0; background: var(--n0); color: var(--main); font-size: 14px; font-weight: 600; padding: 0 18px; }
+.toggle button[aria-pressed="true"] { background: var(--main); color: var(--main-ink); }
+
+/* Shipping options */
+.ship { display: grid; gap: 8px; }
+.ship-opt { display: grid; grid-template-columns: 20px 1fr auto; gap: 12px; align-items: center; text-align: left; background: var(--n0); border: 1px solid var(--n4); border-radius: 8px; padding: 14px; color: var(--n8); }
+.ship-opt .radio { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--n4); display: grid; place-items: center; }
+.ship-opt[aria-checked="true"] { border: 2px solid var(--main); padding: 13px; }
+.ship-opt[aria-checked="true"] .radio { border-color: var(--main); }
+.ship-opt[aria-checked="true"] .radio::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--main); }
+.ship-opt .n { font-size: 14px; font-weight: 600; }
+.ship-opt .s { font-size: 12px; color: var(--n6); margin-top: 2px; }
+.ship-opt .p { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ship-opt .p.free { color: #15803d; }
+
+.banner { background: var(--info1); color: var(--info8); border-radius: 8px; padding: 12px 14px; display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 18px; }
+.banner svg { flex: none; width: 18px; height: 18px; margin-top: 1px; }
+
+/* Sticky tally */
+.tally { position: sticky; bottom: 0; z-index: 5; background: var(--n0); border-radius: 16px 16px 0 0; box-shadow: 0 -4px 16px rgba(37,43,54,.12); }
+.tally .in { max-width: 1024px; margin: 0 auto; padding: 14px 16px calc(16px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 12px; }
+.tally .top { display: flex; align-items: center; gap: 12px; }
+.tally .thumb { width: 64px; flex: none; }
+.tally .lines { flex: 1; display: grid; gap: 2px; font-size: 14px; }
+.tally .lines div { display: flex; justify-content: space-between; gap: 8px; }
+.tally .lines .big { font-weight: 700; font-size: 16px; }
+.tally .lines .muted { color: var(--n6); font-size: 13px; }
+.main-btn { height: 60px; border-radius: 6px; border: 0; background: var(--main); color: var(--main-ink); font-size: 18px; font-weight: 600; box-shadow: 2px 2px 4px rgba(40,47,60,.25); width: 100%; }
+.main-btn:disabled { opacity: .45; cursor: not-allowed; }
+.tally.checkout { border: 1px solid var(--n5); border-bottom: 0; border-radius: 20px 20px 0 0; }
+
+/* Summary */
+.summary { display: grid; gap: 16px; }
+.sum-card { border: 1px solid var(--main); border-radius: 12px; padding: 16px; display: grid; grid-template-columns: 140px 1fr; gap: 16px; align-items: center; background: var(--n0); }
+.sum-card .k { font-size: 12px; color: var(--n6); }
+.sum-card .v { font-size: 18px; font-weight: 700; }
+.sum-card .msg { font-size: 13px; color: var(--n7); font-style: italic; margin-top: 6px; }
+.kv { background: var(--n0); border-radius: 8px; border: 1px solid var(--n1); padding: 14px 16px; display: grid; gap: 10px; }
+.kv h4 { margin: 0; font-size: 14px; font-weight: 600; }
+.kv .r { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--n7); }
+.kv .r b { color: var(--n8); font-weight: 600; text-align: right; }
+.kv .addr { font-size: 14px; color: var(--n8); line-height: 20px; }
+.kv .total { border-top: 1px solid var(--n2); padding-top: 10px; font-weight: 700; color: var(--n8); }
+.tabnum { font-variant-numeric: tabular-nums; }
+
+/* Mock payment element */
+.pay { background: var(--n0); border: 1px solid var(--n2); border-radius: 8px; overflow: hidden; }
+.pay .acc { padding: 14px 16px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--n1); font-size: 14px; font-weight: 600; }
+.pay .acc .radio { width: 16px; height: 16px; border-radius: 50%; border: 5px solid var(--main); }
+.pay .acc.off { color: var(--n6); font-weight: 500; }
+.pay .acc.off .radio { border: 1.5px solid var(--n4); }
+.pay .body { padding: 14px 16px; display: grid; gap: 12px; }
+.mockfield { height: 40px; border: 1px solid var(--n2); border-radius: 4px; display: flex; align-items: center; padding: 0 12px; color: var(--n7); font-size: 14px; background: var(--n05); font-variant-numeric: tabular-nums; }
+.proto-note { font-size: 12px; color: #8a5a00; background: #fff4dc; border: 1px solid #f3d798; border-radius: 6px; padding: 8px 10px; font-family: var(--font-ui); }
+
+.disclaimer { background: var(--n0); border: 1px solid var(--n1); border-radius: 8px; padding: 14px 16px; display: grid; gap: 6px; }
+.disclaimer h4 { margin: 0; font-size: 14px; font-weight: 600; }
+
+/* Success */
+.success { background: var(--n0); padding: 40px 16px; display: grid; justify-items: center; gap: 10px; text-align: center; }
+.success .tick { width: 40px; height: 40px; border-radius: 50%; background: var(--success); display: grid; place-items: center; }
+.success h2 { margin: 0; font-size: 18px; font-weight: 600; color: var(--success); }
+.success p { margin: 0; color: var(--n7); font-size: 14px; max-width: 46ch; line-height: 20px; }
+.bar4 { height: 4px; background: var(--n3); }
+.timeline { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; background: var(--n0); border: 1px solid var(--n1); border-radius: 8px; padding: 16px; }
+.timeline li { display: grid; grid-template-columns: 24px 1fr; gap: 12px; position: relative; padding-bottom: 18px; }
+.timeline li:last-child { padding-bottom: 0; }
+.timeline li::before { content: ""; position: absolute; left: 11px; top: 24px; bottom: 0; width: 2px; background: var(--n2); }
+.timeline li:last-child::before { display: none; }
+.timeline .dot { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--n3); background: var(--n0); display: grid; place-items: center; }
+.timeline li.done .dot { background: var(--success); border-color: var(--success); }
+.timeline .tt { font-size: 14px; font-weight: 600; color: var(--n8); }
+.timeline .ts { font-size: 12px; color: var(--n6); margin-top: 2px; line-height: 16px; }
+.order-no { font-size: 13px; color: var(--n6); }
+.order-no b { color: var(--n8); font-variant-numeric: tabular-nums; }
+
+/* Email preview */
+.mail { max-width: 600px; margin: 0 auto; background: var(--n0); border: 1px solid var(--n2); border-radius: 8px; overflow: hidden; }
+.mail .meta { padding: 12px 16px; border-bottom: 1px solid var(--n1); font-size: 13px; color: var(--n6); display: grid; gap: 2px; font-family: var(--font-ui); }
+.mail .meta b { color: var(--n8); font-weight: 600; }
+.mail .hero { background: var(--main); color: var(--main-ink); padding: 28px 24px; display: grid; gap: 6px; }
+.mail .hero h2 { margin: 0; font-size: 22px; }
+.mail .content { padding: 24px; display: grid; gap: 16px; font-size: 14px; color: var(--n7); line-height: 21px; }
+.mail .content p { margin: 0; }
+
+/* Desktop two-column on wide screens */
+@media (min-width: 900px) {
+  body:not(.mobile) .cols { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+  body:not(.mobile) .cols .aside { position: sticky; top: 64px; }
+}
+@media (max-width: 560px) {
+  .row2, .row3 { grid-template-columns: 1fr; }
+  .formats { grid-template-columns: 1fr; }
+  .preview.two { grid-template-columns: 1fr; }
+  .sum-card { grid-template-columns: 1fr; }
+}
+.mobile .row2, .mobile .row3 { grid-template-columns: 1fr; }
+.mobile .row3 { grid-template-columns: 1fr 1fr; }
+.mobile .row3 .field:first-child { grid-column: 1 / -1; }
+.mobile .sum-card { grid-template-columns: 96px 1fr; }
+.mobile .desk-amounts .amounts { grid-template-columns: 1fr; }
+.mobile .preview.two { grid-template-columns: 1.2fr 1fr; gap: 8px; }
+/* ---------- Salon app (my-phorest-ember look) ---------- */
+.salon-only { display: none !important; }
+body.salon-mode .salon-only { display: inline-flex !important; }
+body.salon-mode .stage { display: none; }
+body:not(.salon-mode) #salon { display: none; }
+.salon {
+  --e-font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --e-text: #111827; --e-muted: #6b7280; --e-faint: #9ca3af; --e-line: #e5e7eb; --e-soft: #f9fafb; --e-soft2: #f3f4f6;
+  --e-primary: #fbbf24; --e-primary-d: #f59e0b; --e-primary-l: #fffbeb;
+  --e-ok-bg: #bbf7d0; --e-ok: #166534; --e-warn-bg: #feeda9; --e-warn: #92400e; --e-info-bg: #bfdbfe; --e-info: #1e40af;
+  --e-danger-bg: #fecaca; --e-danger: #991b1b; --e-grey-bg: #e5e7eb; --e-teal: #134e4a;
+  font-family: var(--e-font); color: var(--e-text); font-size: 14px;
+  min-height: calc(100vh - 44px); display: grid; grid-template-columns: 232px minmax(0, 1fr);
+  background: linear-gradient(90deg, rgb(0,160,110) 0%, rgb(13,97,93) 32%, rgb(255,174,51) 71%, rgb(255,128,128) 100%);
+  padding: 10px 10px 10px 0;
+  padding-right: max(10px, env(safe-area-inset-right, 0px));
+}
+.s-side { color: #fff; padding: 12px 12px 12px max(12px, env(safe-area-inset-left, 0px)); display: grid; align-content: start; gap: 16px; }
+.s-branch { background: rgba(0,0,0,.12); border-radius: 10px; padding: 10px 12px; display: grid; gap: 2px; }
+.s-branch b { font-size: 14px; } .s-branch span { font-size: 12px; opacity: .85; }
+.s-clock { font-size: 24px; font-weight: 700; letter-spacing: -.01em; padding-inline: 4px; font-variant-numeric: tabular-nums; }
+.s-nav { display: grid; gap: 4px; }
+.s-nav span { padding: 9px 12px; border-radius: 8px; font-weight: 500; display: flex; gap: 10px; align-items: center; }
+.s-nav span.on { background: rgba(0,0,0,.14); }
+.s-nav svg { width: 18px; height: 18px; }
+.s-panel { background: #fff; border-radius: 14px; overflow: hidden; display: grid; grid-template-rows: auto auto 1fr; min-width: 0; }
+.s-head { height: 64px; display: flex; align-items: center; gap: 12px; padding: 0 20px; border-bottom: 1px solid var(--e-line); background: rgba(255,255,255,.9); }
+.s-head h1 { margin: 0; font-size: 18px; font-weight: 500; }
+.s-sq { width: 36px; height: 36px; border: 1px solid var(--e-line); border-radius: 6px; background: #fff; display: grid; place-items: center; color: var(--e-text); }
+.s-tabs { display: flex; gap: 24px; padding: 0 20px; border-bottom: 1px solid var(--e-line); overflow-x: auto; }
+.s-tabs button { background: none; border: 0; padding: 14px 0; font-size: 14px; font-weight: 500; color: var(--e-muted); border-bottom: 2px solid transparent; white-space: nowrap; font-family: var(--e-font); }
+.s-tabs button.on { color: var(--e-text); border-bottom-color: var(--e-primary); }
+.s-tabs .count { margin-left: 6px; background: var(--e-warn-bg); color: var(--e-warn); font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 999px; }
+.s-body { padding: 16px 20px 24px; display: grid; gap: 14px; align-content: start; min-width: 0; }
+.s-filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.s-search { height: 36px; border: 1px solid #d1d5db; border-radius: 6px; padding: 0 10px; min-width: 180px; color: var(--e-faint); display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.s-check { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--e-text); border: 1px solid #d1d5db; border-radius: 6px; padding: 0 10px; height: 36px; background: #fff; font-family: var(--e-font); }
+.s-check.on { border-color: var(--e-primary-d); background: var(--e-primary-l); }
+.s-check input { accent-color: #d97706; }
+.s-tablewrap { overflow-x: auto; border: 1px solid var(--e-line); border-radius: 8px; }
+.s-table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 720px; }
+.s-table th { text-align: left; font-weight: 500; color: var(--e-muted); background: var(--e-soft); padding: 10px 12px; border-bottom: 1px solid var(--e-line); white-space: nowrap; }
+.s-table td { padding: 12px; border-bottom: 1px solid var(--e-line); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.s-table tr:last-child td { border-bottom: 0; }
+.s-table tbody tr { cursor: pointer; }
+.s-table tbody tr:hover td { background: var(--e-soft); }
+.s-table tr.hl td { background: #fffdf5; }
+.s-table .sub { color: var(--e-muted); font-size: 12px; }
+.s-notlinked { color: var(--e-faint); font-style: italic; }
+.bdg { display: inline-flex; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 500; white-space: nowrap; }
+.bdg.ok { background: var(--e-ok-bg); color: var(--e-ok); } .bdg.warn { background: var(--e-warn-bg); color: var(--e-warn); }
+.bdg.info { background: var(--e-info-bg); color: var(--e-info); } .bdg.danger { background: var(--e-danger-bg); color: var(--e-danger); }
+.bdg.grey { background: var(--e-grey-bg); color: #111827; }
+.s-actions { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--e-line); background: #f0f9ff; }
+.e-btn { height: 38px; padding: 0 14px; border-radius: 4px; border: 1px solid #d1d5db; background: #fff; font-size: 14px; font-weight: 500; color: var(--e-text); display: inline-flex; align-items: center; gap: 8px; font-family: var(--e-font); }
+.e-btn.primary { background: var(--e-primary); border-color: var(--e-primary-d); }
+.e-btn.primary:hover { background: var(--e-primary-d); }
+.e-btn:disabled { opacity: .5; cursor: not-allowed; }
+.e-btn svg { width: 16px; height: 16px; }
+.e-btn.link { border: 0; background: none; padding: 0; height: auto; color: #1e40af; text-decoration: underline; }
+
+.s-two { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 24px; padding-block: 18px; border-bottom: 1px solid var(--e-line); }
+.s-two:last-child { border-bottom: 0; }
+.s-two .lt h3 { margin: 0 0 4px; font-size: 15px; font-weight: 600; }
+.s-two .lt p { margin: 0; color: var(--e-muted); font-size: 13px; line-height: 18px; }
+.s-card { border: 1px solid var(--e-line); border-radius: 10px; padding: 16px; display: grid; gap: 14px; background: #fff; min-width: 0; }
+.s-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
+.s-f { display: grid; gap: 4px; min-width: 0; }
+.s-f label, .s-f .l { font-size: 13px; font-weight: 500; color: var(--e-text); }
+.s-f .v { min-height: 38px; border: 1px solid #d1d5db; border-radius: 6px; padding: 9px 10px; background: var(--e-soft); color: var(--e-text); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.s-f .v.muted { color: var(--e-faint); font-style: italic; }
+.s-f input { height: 40px; border: 1px solid #d1d5db; border-radius: 6px; padding: 0 10px; font-size: 15px; font-family: var(--e-font); font-variant-numeric: tabular-nums; width: 100%; }
+.s-f input:focus { outline: 2px solid var(--e-primary); border-color: var(--e-primary-d); }
+.s-f .err { color: var(--e-danger); font-size: 12px; }
+.s-f .hint { color: var(--e-muted); font-size: 12px; }
+.s-alert { border-radius: 8px; padding: 10px 12px; font-size: 13px; line-height: 18px; display: flex; gap: 8px; }
+.s-alert.info { background: #eff6ff; color: #1e3a8a; } .s-alert.warn { background: #fffbeb; color: #78350f; } .s-alert.ok { background: #f0fdf4; color: #14532d; }
+.s-alert svg { width: 16px; height: 16px; flex: none; margin-top: 1px; }
+
+.s-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.s-step { display: grid; gap: 6px; font-size: 12px; color: var(--e-muted); }
+.s-step .bar { height: 6px; border-radius: 3px; background: var(--e-soft2); }
+.s-step.done .bar { background: #4ade80; } .s-step.now .bar { background: var(--e-primary); }
+.s-step b { color: var(--e-text); font-size: 13px; font-weight: 600; }
+.s-scan { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; }
+.s-scanzone { border: 1.5px dashed #d1d5db; border-radius: 10px; padding: 14px; display: grid; gap: 10px; background: var(--e-soft); }
+.s-scanzone.listening { border-color: var(--e-primary-d); background: var(--e-primary-l); }
+.s-scanzone .lead { display: flex; gap: 10px; align-items: center; font-weight: 500; }
+.s-scanzone .lead svg { width: 22px; height: 22px; color: #d97706; }
+.s-addr { line-height: 20px; }
+.s-log { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.s-log li { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 10px; align-items: start; }
+.s-log .ic { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--e-soft2); color: var(--e-muted); }
+.s-log .ic svg { width: 15px; height: 15px; }
+.s-log li.sent .ic { background: var(--e-ok-bg); color: var(--e-ok); }
+.s-log li.none .ic { background: #fff; border: 1px dashed #d1d5db; }
+.s-log li.salon .ic { background: var(--e-info-bg); color: var(--e-info); }
+.s-log .t { font-weight: 500; } .s-log .d { color: var(--e-muted); font-size: 12px; line-height: 17px; margin-top: 2px; }
+.s-log .when { color: var(--e-faint); font-size: 12px; white-space: nowrap; }
+
+.s-overlay { position: fixed; inset: 0; z-index: 80; background: rgba(17,24,39,.45); display: grid; place-items: center; padding: 16px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.s-modal { background: #fff; border-radius: 12px; width: min(520px, 100%); max-height: calc(100vh - 32px); overflow: auto; font-family: "Inter", system-ui, sans-serif; color: #111827; box-shadow: 0 20px 50px rgba(0,0,0,.25); }
+.s-modal.wide { width: min(640px, 100%); }
+.s-modal .mh { padding: 18px 20px 6px; } .s-modal .mh h2 { margin: 0; font-size: 17px; font-weight: 600; }
+.s-modal .mh p { margin: 6px 0 0; color: #6b7280; font-size: 13px; line-height: 18px; }
+.s-modal .mb { padding: 12px 20px; display: grid; gap: 14px; }
+.s-modal .mf { padding: 14px 20px; display: flex; justify-content: flex-end; gap: 8px; border-top: 1px solid #e5e7eb; background: #f9fafb; }
+.s-opt { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 19px; }
+.s-opt input { margin-top: 3px; accent-color: #d97706; width: 16px; height: 16px; }
+.slip { border: 1px solid #d1d5db; border-radius: 6px; padding: 18px; display: grid; gap: 14px; font-size: 13px; background: #fff; }
+.slip .row { display: flex; justify-content: space-between; gap: 12px; }
+.slip .note { border: 1px solid #e5e7eb; border-radius: 6px; padding: 14px; font-family: "Montserrat", sans-serif; font-style: italic; text-align: center; line-height: 20px; }
+.slip .chk { display: grid; gap: 6px; } .slip .chk span::before { content: "\2610  "; }
+.s-toast { position: fixed; z-index: 90; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: #111827; color: #fff; font-family: "Inter", system-ui, sans-serif; font-size: 14px; padding: 10px 16px; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.25); max-width: calc(100vw - 32px); }
+
+.s-pos { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; }
+.s-basket { border: 1px solid var(--e-line); border-radius: 10px; padding: 16px; display: grid; gap: 10px; align-content: start; }
+.s-basket .ln { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; }
+.s-basket .tot { border-top: 1px solid var(--e-line); padding-top: 10px; font-weight: 600; }
+.s-slide { border-left: 1px solid var(--e-line); background: #fff; display: grid; align-content: start; gap: 14px; padding: 16px; box-shadow: -8px 0 24px rgba(0,0,0,.06); border-radius: 10px; border: 1px solid var(--e-line); }
+.s-slide h3 { margin: 0; font-size: 16px; font-weight: 600; }
+.s-vfound { border: 1px solid #86efac; background: #f0fdf4; border-radius: 8px; padding: 12px; display: grid; gap: 6px; font-variant-numeric: tabular-nums; }
+.s-vfound .ln { display: flex; justify-content: space-between; }
+
+@media (max-width: 860px) {
+  .salon { grid-template-columns: 1fr; padding: 0; }
+  .s-side { display: none; }
+  .s-panel { border-radius: 0; }
+  .s-two { grid-template-columns: 1fr; gap: 10px; }
+  .s-pos { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) { .s-grid { grid-template-columns: 1fr; } .s-steps b { font-size: 12px; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .screen { animation: in .18s ease-out; }
+  @keyframes in { from { opacity: .4; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+}
+</style>
+
+<div class="proto" role="toolbar" aria-label="Prototype controls">
+  <span class="tag">Prototype</span>
+  <nav class="steps" aria-label="Jump to screen">
+    <button data-go="shop">1 · Shop</button>
+    <button data-go="customise">2 · Customize</button>
+    <button data-go="checkout">3 · Pay</button>
+    <button data-go="success">4 · Confirmation</button>
+    <button data-go="email">5 · Email</button>
+  </nav>
+  <nav class="steps" aria-label="Salon app">
+    <button data-salon="list">6 · Salon: Vouchers</button>
+    <button data-salon="voucher">7 · Fulfil</button>
+    <button data-salon="redeem">8 · Redeem</button>
+  </nav>
+  <span class="seg salon-only" aria-label="Vouchers list layout">
+    <button data-layout="list" aria-pressed="true">Existing list</button>
+    <button data-layout="tab" aria-pressed="false">Physical Cards tab</button>
+  </span>
+  <span class="spacer"></span>
+  <label for="brand">Salon colour <input type="color" id="brand" value="#7b2e9b"></label>
+  <span class="seg" aria-label="Device">
+    <button data-device="desktop" aria-pressed="true">Desktop</button>
+    <button data-device="mobile" aria-pressed="false">Mobile</button>
+  </span>
+  <button class="plain" id="reset">Start over</button>
+</div>
+
+<div class="stage"><div class="device" id="device">
+  <header class="site-head"><div class="in">
+    <svg class="hamburger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    <span class="site-name">Maple &amp; Main Salon + Spa</span>
+    <nav class="site-nav" aria-label="Salon site"><span>About us</span><span>Rebook</span><span>Loyalty</span><span>Account</span></nav>
+    <span class="hamburger" aria-hidden="true"></span>
+  </div></header>
+  <div class="web-head"><div class="in">
+    <button class="back" id="back" aria-label="Back"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <h1 id="screen-title">Shop Gift Cards</h1>
+    <span></span>
+  </div></div>
+  <main id="app" class="container"></main>
+</div></div>
+
+<div id="salon" class="salon"></div>
+<div id="overlay" class="s-overlay" hidden></div>
+<div id="toast" class="s-toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+(function () {
+  "use strict";
+
+  var SALON = "Maple & Main Salon + Spa";
+  var PRESETS = [50, 100, 150];
+  var MIN = 20, MAX = 1000;
+  var SHIPPING = {
+    standard: { name: "Standard shipping", detail: "Free · arrives in 5–7 business days", price: 0, days: [5, 7] },
+    priority: { name: "Priority shipping", detail: "Arrives in 2–3 business days", price: 9.95, days: [2, 3] }
+  };
+  var STATES = ["AL","AK","AZ","AR","CA","CO","CT","DE","DC","FL","GA","HI","ID","IL","IN","IA","KS","KY","LA","ME","MD","MA","MI","MN","MS","MO","MT","NE","NV","NH","NJ","NM","NY","NC","ND","OH","OK","OR","PA","RI","SC","SD","TN","TX","UT","VT","VA","WA","WV","WI","WY"];
+
+  function fresh() {
+    return {
+      screen: "shop",
+      format: "physical",
+      amount: 100, custom: "",
+      to: "other",
+      myName: "", myEmail: "",
+      recipient: "Jordan Ellis", message: "Happy birthday! Treat yourself to something lovely.",
+      sender: "Sam Rivera", senderEmail: "sam.rivera@example.com",
+      recipientEmail: "",
+      addr1: "1420 Linden Avenue", addr2: "Apt 3B", city: "Columbus", state: "OH", zip: "43215",
+      shipping: "standard",
+      errors: {},
+      orderNo: "GC-" + String(Math.floor(100000 + Math.random() * 899999)),
+      placedAt: new Date()
+    };
+  }
+  var S = fresh();
+
+  var app = document.getElementById("app");
+  var titleEl = document.getElementById("screen-title");
+  var backBtn = document.getElementById("back");
+
+  function money(n) { return "$" + Number(n).toFixed(2).replace(/\.00$/, ""); }
+  function money2(n) { return "$" + Number(n).toFixed(2); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]; }); }
+  function value() { return S.custom !== "" ? Number(S.custom) : S.amount; }
+  function shipCost() { return S.format === "physical" ? SHIPPING[S.shipping].price : 0; }
+  function total() { return value() + shipCost(); }
+  function addBusinessDays(d, n) { var x = new Date(d); var added = 0; while (added < n) { x.setDate(x.getDate() + 1); var w = x.getDay(); if (w !== 0 && w !== 6) added++; } return x; }
+  function fmtDate(d) { return d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }); }
+  function arrival() { var s = SHIPPING[S.shipping]; return fmtDate(addBusinessDays(S.placedAt, s.days[0] + 2)) + " – " + fmtDate(addBusinessDays(S.placedAt, s.days[1] + 2)); }
+  function recipientName() { return S.to === "me" ? (S.myName || "You") : S.recipient; }
+
+  var ICON = {
+    mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
+    card: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>',
+    info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>',
+    truck: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>',
+    check: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+    smallcheck: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+    gift: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v9h14v-9M12 8S10.5 3 8 4s0 4 4 4zM12 8s1.5-5 4-4 0 4-4 4z"/></svg>'
+  };
+  var BOW = '<svg class="bow" viewBox="0 0 48 40" aria-hidden="true"><path d="M24 20C16 6 4 6 6 16s14 6 18 4zM24 20c8-14 20-14 18-4s-14 6-18 4z" fill="rgba(255,255,255,.55)"/><circle cx="24" cy="20" r="5" fill="rgba(255,255,255,.85)"/></svg>';
+
+  function art(opts) {
+    opts = opts || {};
+    var cls = "art" + (opts.physical ? " physical" : "") + (opts.small ? " small" : "");
+    return '<div class="' + cls + '" role="img" aria-label="Gift card, ' + esc(money(opts.value || value())) + '">' +
+      '<span class="ribbon-v"></span><span class="ribbon-h"></span>' + BOW +
+      '<span class="badge">' + ICON.gift + ' Gift Card</span>' +
+      '<div><div class="salon">' + esc(SALON) + '</div><div class="val">' + esc(money(opts.value || value())) + '</div><div class="for">A gift for you</div></div>' +
+      (opts.physical && !opts.small ? '<span class="chip">Mailed</span>' : '') +
+      '</div>';
+  }
+
+  /* Screens */
+  function shop() {
+    return '<div class="screen">' +
+      '<div class="section"><h2 class="h-sec">Our Gift Cards</h2>' +
+      '<div class="vcard-grid">' +
+        '<div class="vcard">' + art({ value: 100 }) +
+          '<h3>Online Gift Cards</h3><p class="body2">Delivered by email in minutes. Perfect for last-minute gifts.</p>' +
+          '<button class="btn-outline" data-buy="email">Buy Now</button></div>' +
+        '<div class="vcard">' + art({ value: 100, physical: true }) +
+          '<span class="pill new">New</span>' +
+          '<h3>Physical Gift Cards</h3><p class="body2">A real gift card, loaded by our team and mailed to you or straight to them.</p>' +
+          '<button class="btn-outline" data-buy="physical">Buy Now</button></div>' +
+      '</div></div>' +
+    '</div>';
+  }
+
+  function field(id, label, val, opts) {
+    opts = opts || {};
+    var err = S.errors[id];
+    var input = opts.type === "select"
+      ? '<select id="f-' + id + '" data-k="' + id + '">' + opts.options.map(function (o) { return '<option' + (o === val ? ' selected' : '') + '>' + o + '</option>'; }).join("") + '</select>'
+      : opts.type === "textarea"
+        ? '<textarea id="f-' + id + '" data-k="' + id + '" maxlength="320" placeholder="' + esc(opts.placeholder || "") + '">' + esc(val) + '</textarea>'
+        : '<input id="f-' + id + '" data-k="' + id + '" type="' + (opts.type || "text") + '" value="' + esc(val) + '" placeholder="' + esc(opts.placeholder || "") + '"' + (opts.inputmode ? ' inputmode="' + opts.inputmode + '"' : '') + (opts.autocomplete ? ' autocomplete="' + opts.autocomplete + '"' : '') + '>';
+    return '<div class="field' + (err ? ' invalid' : '') + '">' +
+      '<label for="f-' + id + '">' + esc(label) + (opts.optional ? '<span class="opt">Optional</span>' : '') + '</label>' + input +
+      (err ? '<span class="err">' + esc(err) + '</span>' : (opts.help ? '<span class="help">' + esc(opts.help) + '</span>' : '')) +
+      '</div>';
+  }
+
+  function customise() {
+    var phys = S.format === "physical";
+    var h = '<div class="screen"><div class="cols"><div style="display:grid;gap:24px;min-width:0">';
+
+    h += '<div class="section"><h2 class="h-sec">How should we send it?</h2><div class="formats">' +
+      '<button class="format" data-format="email" aria-pressed="' + !phys + '"><span class="t">' + ICON.mail + 'By email</span><span class="d">Arrives in minutes. Print it or show it on a phone.</span></button>' +
+      '<button class="format" data-format="physical" aria-pressed="' + phys + '"><span class="t">' + ICON.card + 'Physical card</span><span class="d">We load a real card and mail it. Free standard shipping.</span></button>' +
+      '</div></div>';
+
+    h += '<div class="section desk-amounts"><h2 class="h-sec">Select an amount</h2><div class="amounts">' +
+      PRESETS.map(function (p) { return '<button class="amount tabnum" data-amount="' + p + '" aria-pressed="' + (S.custom === "" && S.amount === p) + '">' + money(p) + '</button>'; }).join("") +
+      '</div>' +
+      '<div class="field' + (S.errors.custom ? ' invalid' : '') + '"><label for="f-custom">Or enter custom amount</label><div class="prefix"><span>$</span><input id="f-custom" data-k="custom" inputmode="decimal" placeholder="0" value="' + esc(S.custom) + '"></div>' +
+      (S.errors.custom ? '<span class="err">' + esc(S.errors.custom) + '</span>' : '<span class="help">Minimum amount is ' + money(MIN) + '. Maximum amount is ' + money(MAX) + '.</span>') + '</div></div>';
+
+    h += '<div class="divider"></div>';
+
+    h += '<div class="section"><h2 class="h-sec">To</h2>' +
+      '<div class="toggle" role="group" aria-label="Who is it for"><button data-to="other" aria-pressed="' + (S.to === "other") + '">Someone else</button><button data-to="me" aria-pressed="' + (S.to === "me") + '">Myself</button></div>';
+    if (S.to === "other") {
+      h += field("recipient", "Recipient name", S.recipient, { placeholder: "Full name", autocomplete: "off" });
+      h += field("message", "Personal message", S.message, { type: "textarea", optional: true, placeholder: "Type to add a personal message", help: phys ? "We'll print this on a note that goes in with the card." : "" });
+      h += '</div><div class="section"><h2 class="h-sec">From</h2>' +
+        field("sender", "Sender name", S.sender, { placeholder: "Full name", autocomplete: "name" }) +
+        field("senderEmail", "Sender email", S.senderEmail, { type: "email", placeholder: "example@email.com", help: phys ? "Your receipt and shipping updates will be sent here." : "Receipt will be sent to this email", autocomplete: "email" });
+      if (!phys) {
+        h += '</div><div class="section"><h2 class="h-sec">Delivery details</h2>' +
+          field("recipientEmail", "Email", S.recipientEmail, { type: "email", placeholder: "example@email.com", help: "Gift card will be sent to this email" });
+      }
+    } else {
+      h += field("myName", "Name", S.myName, { placeholder: "Full name", autocomplete: "name" }) +
+        field("myEmail", "Email", S.myEmail, { type: "email", placeholder: "example@email.com", help: phys ? "Your receipt and shipping updates will be sent here." : "Gift card and receipt will be sent to this email", autocomplete: "email" });
+    }
+    h += '</div>';
+
+    if (phys) {
+      h += '<div class="divider"></div>';
+      h += '<div class="section"><h2 class="h-sec">Shipping address</h2>' +
+        '<p class="body3">' + (S.to === "me" ? "Where should we mail your card?" : "Where should we mail " + esc(S.recipient || "their") + (S.recipient ? "’s" : "") + " card?") + '</p>' +
+        field("addr1", "Address", S.addr1, { placeholder: "Street address", autocomplete: "address-line1" }) +
+        field("addr2", "Apt, suite, etc.", S.addr2, { optional: true, autocomplete: "address-line2" }) +
+        '<div class="row3">' + field("city", "City", S.city, { autocomplete: "address-level2" }) +
+          field("state", "State", S.state, { type: "select", options: STATES }) +
+          field("zip", "ZIP code", S.zip, { inputmode: "numeric", autocomplete: "postal-code" }) + '</div>' +
+        '</div>';
+      h += '<div class="section"><h2 class="h-sec">Shipping method</h2><div class="ship" role="radiogroup" aria-label="Shipping method">' +
+        Object.keys(SHIPPING).map(function (k) {
+          var s = SHIPPING[k];
+          return '<button class="ship-opt" role="radio" data-ship="' + k + '" aria-checked="' + (S.shipping === k) + '"><span class="radio"></span><span><div class="n">' + s.name + '</div><div class="s">' + s.detail + '</div></span><span class="p' + (s.price ? '' : ' free') + '">' + (s.price ? money2(s.price) : 'Free') + '</span></button>';
+        }).join("") + '</div>' +
+        '<div class="banner">' + ICON.info + '<span>Our team loads and packs every card by hand, and ships within 2 business days. The card can be used as soon as it arrives, and it’s valid for 12 months from the day we ship it.</span></div>' +
+        '</div>';
+    }
+
+    h += '</div><div class="aside section">' +
+      '<h2 class="h-sec">Preview</h2>' +
+      (phys
+        ? '<div class="preview two">' + art({ physical: true }) + '<div class="card-back"><span>Back of card</span><div class="stripe">Card number added by the salon</div><span>Redeemable at ' + esc(SALON) + '</span></div></div>'
+        : '<div class="preview">' + art({}) + '</div>') +
+      (S.to === "other" && S.message ? '<p class="body2" style="font-style:italic">“' + esc(S.message) + '”</p>' : '') +
+      '</div></div></div>';
+
+    h += '<div class="tally"><div class="in"><div class="top"><div class="thumb">' + art({ small: true, physical: phys }) + '</div>' +
+      '<div class="lines"><div><span>Gift Card Value</span><span class="big tabnum">' + money2(value() || 0) + '</span></div>' +
+      (phys ? '<div class="muted"><span>' + SHIPPING[S.shipping].name + '</span><span class="tabnum">' + (shipCost() ? money2(shipCost()) : 'Free') + '</span></div>' : '') +
+      '</div></div><button class="main-btn" id="next">Next</button></div></div>';
+    return h;
+  }
+
+  function summaryBlocks(withPayment) {
+    var phys = S.format === "physical";
+    var h = '<div class="summary">' +
+      '<div class="sum-card"><div>' + art({ small: false, physical: phys }) + '</div><div><div class="k">Value</div><div class="v tabnum">' + money2(value()) + '</div>' +
+      '<div class="k" style="margin-top:6px">' + (phys ? "Physical gift card · mailed" : "Email gift card") + '</div>' +
+      (S.to === "other" && S.message ? '<div class="msg">“' + esc(S.message) + '”</div>' : '') + '</div></div>';
+    if (S.to === "other") {
+      h += '<div class="kv"><h4>To</h4><div class="r"><span>Recipient name</span><b>' + esc(S.recipient) + '</b></div></div>' +
+        '<div class="kv"><h4>From</h4><div class="r"><span>Name</span><b>' + esc(S.sender) + '</b></div><div class="r"><span>Email</span><b>' + esc(S.senderEmail) + '</b></div></div>';
+    } else {
+      h += '<div class="kv"><h4>Your details</h4><div class="r"><span>Name</span><b>' + esc(S.myName) + '</b></div><div class="r"><span>Email</span><b>' + esc(S.myEmail) + '</b></div></div>';
+    }
+    if (phys) {
+      h += '<div class="kv"><h4>Shipping</h4><div class="addr">' + esc(recipientName()) + '<br>' + esc(S.addr1) + (S.addr2 ? ', ' + esc(S.addr2) : '') + '<br>' + esc(S.city) + ', ' + esc(S.state) + ' ' + esc(S.zip) + '</div>' +
+        '<div class="r"><span>' + SHIPPING[S.shipping].name + '</span><b class="tabnum">' + (shipCost() ? money2(shipCost()) : 'Free') + '</b></div>' +
+        '<div class="r"><span>Estimated arrival</span><b>' + arrival() + '</b></div></div>';
+    } else {
+      h += '<div class="kv"><h4>Delivery details</h4><div class="r"><span>Email</span><b>' + esc(S.to === "me" ? S.myEmail : S.recipientEmail) + '</b></div></div>';
+    }
+    h += '<div class="kv"><h4>Gift card details</h4><div class="r"><span>Gift card valid for</span><b>' + (phys ? '12 months from the day it ships' : '12 months') + '</b></div>' +
+      (phys ? '<div class="r"><span>Ready to use</span><b>When the card arrives</b></div>' : '<div class="r"><span>Redeemable from</span><b>Today</b></div>') + '</div>';
+    if (withPayment) {
+      h += '<div class="kv"><h4>Payment details</h4><div class="r"><span>Gift Card Value</span><b class="tabnum">' + money2(value()) + '</b></div>' +
+        (phys ? '<div class="r"><span>Shipping</span><b class="tabnum">' + (shipCost() ? money2(shipCost()) : 'Free') + '</b></div>' : '') +
+        '<div class="r total"><span>Total</span><b class="tabnum">' + money2(total()) + '</b></div></div>';
+    }
+    return h + '</div>';
+  }
+
+  function checkout() {
+    var phys = S.format === "physical";
+    return '<div class="screen"><div class="cols"><div style="display:grid;gap:24px;min-width:0">' +
+      summaryBlocks(false) +
+      '</div><div class="aside" style="display:grid;gap:16px">' +
+      '<h2 class="h-sec">Payment details</h2>' +
+      '<div class="pay"><div class="acc"><span class="radio"></span>Card</div><div class="body">' +
+        '<div class="mockfield">4242 4242 4242 4242</div><div class="row2"><div class="mockfield">12 / 28</div><div class="mockfield">123</div></div><div class="mockfield">United States</div>' +
+      '</div><div class="acc off"><span class="radio"></span>Apple Pay</div><div class="acc off" style="border-bottom:0"><span class="radio"></span>Afterpay</div></div>' +
+      '<div class="proto-note">Prototype: no payment is taken and nothing typed here leaves this page.</div>' +
+      '<div class="disclaimer"><h4>Disclaimer</h4><p class="body3">Gift cards are valid for a specified period and are non-refundable and cannot be exchanged for cash. Use of the gift card is subject to availability.' + (phys ? ' Physical cards are mailed to the address above. If your card doesn’t arrive, contact the salon and we’ll cancel it and send a replacement.' : '') + '</p></div>' +
+      '</div></div></div>' +
+      '<div class="tally checkout"><div class="in">' +
+        '<div class="lines" style="display:grid;gap:4px;font-size:14px">' +
+          '<div style="display:flex;justify-content:space-between"><span>Gift Card Value</span><span class="tabnum">' + money2(value()) + '</span></div>' +
+          (phys ? '<div style="display:flex;justify-content:space-between;color:var(--n6)"><span>' + SHIPPING[S.shipping].name + '</span><span class="tabnum">' + (shipCost() ? money2(shipCost()) : 'Free') + '</span></div>' : '') +
+          '<div style="display:flex;justify-content:space-between;font-weight:700;font-size:16px"><span>Total</span><span class="tabnum">' + money2(total()) + '</span></div>' +
+        '</div>' +
+        '<button class="main-btn" id="pay">Pay Now</button></div></div>';
+  }
+
+  function success() {
+    var phys = S.format === "physical";
+    var placed = S.placedAt.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+    var h = '<div class="success"><div class="tick">' + ICON.check + '</div><h2>Purchase completed!</h2>' +
+      (phys
+        ? '<p>Your gift card is on its way. Our team will load it and mail it to ' + esc(recipientName()) + '. We’ll email ' + esc(S.to === "me" ? S.myEmail : S.senderEmail) + ' when it ships.</p>'
+        : '<p>Your gift card has been purchased.</p>') +
+      '<span class="order-no">Order <b>' + esc(S.orderNo) + '</b> · ' + placed + '</span></div><div class="bar4"></div>';
+    h += '<div class="screen" style="padding-bottom:40px"><div class="cols"><div style="display:grid;gap:24px;min-width:0">';
+    if (phys) {
+      h += '<div class="section"><h2 class="h-sec">What happens next</h2><ol class="timeline">' +
+        '<li class="done"><span class="dot">' + ICON.smallcheck + '</span><div><div class="tt">Order received</div><div class="ts">' + placed + ' · Paid ' + money2(total()) + '</div></div></li>' +
+        '<li><span class="dot"></span><div><div class="tt">Card loaded and packed</div><div class="ts">Our team loads ' + money2(value()) + ' onto a card. Within 2 business days.</div></div></li>' +
+        '<li><span class="dot"></span><div><div class="tt">Shipped</div><div class="ts">' + SHIPPING[S.shipping].name + '. We’ll email you when it’s on its way.</div></div></li>' +
+        '<li><span class="dot"></span><div><div class="tt">Arrives</div><div class="ts">Estimated ' + arrival() + '. Ready to use at ' + esc(SALON) + ' as soon as it arrives.</div></div></li>' +
+        '</ol></div>';
+    } else {
+      h += '<div class="kv"><div class="r"><span>Serial number</span><b class="tabnum">58213</b></div></div>';
+    }
+    h += summaryBlocks(true);
+    h += '</div><div class="aside" style="display:grid;gap:16px">' +
+      '<div class="disclaimer"><h4>Important information</h4><p class="body3">Gift cards are valid for 12 months from ' + (phys ? 'the day the card ships' : 'purchase') + ', are non-refundable and cannot be exchanged for cash.</p></div>' +
+      (phys ? '<button class="btn-outline" data-go="email">View the confirmation email</button>' : '') +
+      '<button class="main-btn" data-go="shop">Go to Homepage</button></div></div></div>';
+    return h;
+  }
+
+  function email() {
+    var phys = S.format === "physical";
+    var to = S.to === "me" ? S.myEmail : S.senderEmail;
+    return '<div class="screen" style="padding-bottom:40px"><p class="body3" style="text-align:center">Purchaser receipt. For a physical card there’s no voucher code in this email: the card itself is the gift.</p>' +
+      '<div class="mail"><div class="meta"><span><b>From:</b> ' + esc(SALON) + '</span><span><b>To:</b> ' + esc(to) + '</span><span><b>Subject:</b> Your gift card order ' + esc(S.orderNo) + '</span></div>' +
+      '<div class="hero"><span style="font-size:13px;opacity:.85">' + esc(SALON) + '</span><h2>Thanks for your order!</h2><span>' + (phys ? 'Your physical gift card is being prepared.' : 'Your gift card is ready.') + '</span></div>' +
+      '<div class="content"><p>Hi ' + esc(S.to === "me" ? S.myName : S.sender) + ',</p>' +
+      (phys ? '<p>We’ve received your order for a <b>' + money2(value()) + '</b> gift card for <b>' + esc(recipientName()) + '</b>. Our team will load it and mail it within 2 business days, and we’ll let you know when it ships.</p>' : '') +
+      '<div style="max-width:260px">' + art({ physical: phys }) + '</div>' +
+      summaryBlocks(true).replace('<div class="summary">', '<div class="summary" style="gap:12px">') +
+      '<p>Questions about your order? Reply to this email or call the salon.</p></div></div></div>';
+  }
+
+  var TITLES = { shop: "Shop Gift Cards", customise: "Customize your gift", checkout: "Payment details", success: "Order confirmed", email: "Confirmation email" };
+  var PREV = { customise: "shop", checkout: "customise", success: null, email: "success", shop: null };
+
+  function render(focusTop) {
+    titleEl.textContent = TITLES[S.screen];
+    backBtn.hidden = !PREV[S.screen];
+    app.innerHTML = ({ shop: shop, customise: customise, checkout: checkout, success: success, email: email })[S.screen]();
+    document.querySelectorAll(".proto [data-go]").forEach(function (b) { b.setAttribute("aria-current", b.dataset.go === S.screen ? "step" : "false"); });
+    if (focusTop) { window.scrollTo(0, 0); document.getElementById("device").scrollTop = 0; }
+    try { if (location.hash.slice(1) !== S.screen) history.replaceState(null, "", "#" + S.screen); } catch (e) {}
+  }
+
+  function go(screen) {
+    if (screen === "success" || screen === "email") { if (!S._paid) { S.placedAt = new Date(); } }
+    document.body.classList.remove("salon-mode");
+    document.querySelectorAll(".proto [data-salon]").forEach(function (b) { b.setAttribute("aria-current", "false"); });
+    S.screen = screen; S.errors = {}; render(true);
+  }
+
+  window.PGC = {
+    state: function () { return S; },
+    SALON: SALON, SHIPPING: SHIPPING, art: art, money2: money2, esc: esc, value: value, total: total, shipCost: shipCost,
+    arrival: arrival, recipientName: recipientName, summaryBlocks: summaryBlocks, ICON: ICON
+  };
+
+  function validate() {
+    var e = {};
+    var emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (S.custom !== "") {
+      var c = Number(S.custom);
+      if (!isFinite(c) || c < MIN || c > MAX) e.custom = "Enter an amount between " + money(MIN) + " and " + money(MAX) + ".";
+    }
+    if (S.to === "other") {
+      if (!S.recipient.trim()) e.recipient = "Enter the recipient’s name.";
+      if (!S.sender.trim()) e.sender = "Enter your name.";
+      if (!emailRe.test(S.senderEmail)) e.senderEmail = "Enter a valid email address.";
+      if (S.format === "email" && !emailRe.test(S.recipientEmail)) e.recipientEmail = "Enter the email we should send the gift card to.";
+    } else {
+      if (!S.myName.trim()) e.myName = "Enter your name.";
+      if (!emailRe.test(S.myEmail)) e.myEmail = "Enter a valid email address.";
+    }
+    if (S.format === "physical") {
+      if (!S.addr1.trim()) e.addr1 = "Enter a street address.";
+      if (!S.city.trim()) e.city = "Enter a city.";
+      if (!/^\d{5}(-\d{4})?$/.test(S.zip.trim())) e.zip = "Enter a 5-digit ZIP code.";
+    }
+    S.errors = e;
+    return Object.keys(e).length === 0;
+  }
+
+  app.addEventListener("click", function (ev) {
+    var t = ev.target.closest("button");
+    if (!t) return;
+    if (t.dataset.buy) { S.format = t.dataset.buy; go("customise"); return; }
+    if (t.dataset.format) { S.format = t.dataset.format; S.errors = {}; render(); return; }
+    if (t.dataset.amount) { S.amount = Number(t.dataset.amount); S.custom = ""; delete S.errors.custom; render(); return; }
+    if (t.dataset.to) { S.to = t.dataset.to; S.errors = {}; render(); return; }
+    if (t.dataset.ship) { S.shipping = t.dataset.ship; render(); return; }
+    if (t.dataset.go) { go(t.dataset.go); return; }
+    if (t.id === "next") {
+      if (validate()) { go("checkout"); }
+      else { render(); var first = app.querySelector(".field.invalid input, .field.invalid select"); if (first) { first.focus(); first.scrollIntoView({ block: "center" }); } }
+      return;
+    }
+    if (t.id === "pay") {
+      t.disabled = true; t.textContent = "Processing…";
+      setTimeout(function () { S.placedAt = new Date(); S._paid = true; go("success"); }, 900);
+    }
+  });
+
+  app.addEventListener("input", function (ev) {
+    var k = ev.target.dataset && ev.target.dataset.k;
+    if (!k) return;
+    S[k] = ev.target.value;
+    if (S.errors[k]) { delete S.errors[k]; var f = ev.target.closest(".field"); if (f) { f.classList.remove("invalid"); var er = f.querySelector(".err"); if (er) er.remove(); } }
+    if (k === "custom" || k === "message" || k === "recipient") {
+      var tallyVal = app.querySelector(".tally .big"); if (tallyVal) tallyVal.textContent = money2(value() || 0);
+      document.querySelectorAll(".amount").forEach(function (b) { b.setAttribute("aria-pressed", String(S.custom === "" && Number(b.dataset.amount) === S.amount)); });
+      app.querySelectorAll(".art .val").forEach(function (v) { v.textContent = money(value() || 0); });
+    }
+  });
+  app.addEventListener("change", function (ev) { var k = ev.target.dataset && ev.target.dataset.k; if (k === "state") S.state = ev.target.value; if (k === "message" || k === "recipient") render(); });
+
+  backBtn.addEventListener("click", function () { if (PREV[S.screen]) go(PREV[S.screen]); });
+  document.querySelectorAll(".proto [data-go]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var target = b.dataset.go;
+      if ((target === "checkout" || target === "success" || target === "email") && !validate()) { S.errors = {}; }
+      go(target);
+    });
+  });
+  document.getElementById("reset").addEventListener("click", function () { S = fresh(); go("shop"); if (window.PGCSalon) window.PGCSalon.reset(); });
+
+  var brandInput = document.getElementById("brand");
+  function setBrand(hex) {
+    document.documentElement.style.setProperty("--main", hex);
+    var r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
+    var lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+    document.documentElement.style.setProperty("--main-ink", lum > 0.62 ? "#090b0d" : "#ffffff");
+    try { localStorage.setItem("pgc-brand", hex); } catch (e) {}
+  }
+  try { var saved = localStorage.getItem("pgc-brand"); if (saved && /^#[0-9a-f]{6}$/i.test(saved)) { brandInput.value = saved; setBrand(saved); } } catch (e) {}
+  brandInput.addEventListener("input", function () { setBrand(brandInput.value); });
+
+  document.querySelectorAll("[data-device]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var mobile = b.dataset.device === "mobile";
+      document.body.classList.toggle("mobile", mobile);
+      document.querySelectorAll("[data-device]").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+    });
+  });
+  function narrowCheck() { document.body.classList.toggle("narrow", window.innerWidth < 700); }
+  window.addEventListener("resize", narrowCheck); narrowCheck();
+
+  var start = (location.hash || "").slice(1);
+  window.__pgcStart = start;
+  if (TITLES[start]) S.screen = start;
+  if (start.indexOf("salon") !== 0) render(false); else { titleEl.textContent = TITLES.shop; app.innerHTML = shop(); }
+})();
+</script>
+
+<script>
+(function () {
+  "use strict";
+  var P = window.PGC;
+  var root = document.getElementById("salon");
+  var overlay = document.getElementById("overlay");
+  var toastEl = document.getElementById("toast");
+  var esc = P.esc, m2 = P.money2;
+
+  var I = {
+    cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+    users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20c-.5-2.6-1.8-4.3-3.6-5"/></svg>',
+    doc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg>',
+    mega: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3l7 4V6L7 10z"/><path d="M18 9a4 4 0 0 1 0 6"/></svg>',
+    cart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 4h2l2.5 11h11L21 8H6.5"/></svg>',
+    brief: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 12h18"/></svg>',
+    chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>',
+    back: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
+    search: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+    scan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M7 8v8M10 8v8M13 8v8M16 8v8"/></svg>',
+    mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
+    mute: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M4 4l16 16"/></svg>',
+    print: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"/></svg>',
+    truck: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>',
+    info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>',
+    calc: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 18h.01M12 18h.01M16 18h.01"/></svg>'
+  };
+
+  var CARD_PREFIX = "603412000005";
+  function freshSalon() {
+    return {
+      view: "list", layout: "list", onlyAwaiting: false, tabFilter: "awaiting",
+      status: "awaiting", card: "", prevCard: "", linkedAt: null, sentAt: null, tracking: "", carrier: "USPS", notified: true,
+      scanErr: "", scanVal: "", relinking: false,
+      redeemFound: false, redeemErr: ""
+    };
+  }
+  var R = freshSalon();
+  var nextCard = 1173;
+
+  var OTHERS = [
+    { id: "o2", name: "Priya Nair", serial: null, status: "awaiting", amount: 50, ship: "Priority", buyer: "Dev Nair", issue: "Nov 17, 2026", city: "Dublin, OH" },
+    { id: "o3", name: "Marcus Chen", serial: "6034120000048812", status: "linked", amount: 150, ship: "Standard", buyer: "Lena Chen", issue: "Nov 16, 2026", city: "Westerville, OH" },
+    { id: "o4", name: "Emma Garcia", serial: "6034120000047729", status: "sent", amount: 200, ship: "Standard", buyer: "Emma Garcia", issue: "Nov 12, 2026", city: "Columbus, OH" },
+    { id: "v1", name: "Ava Thompson", serial: "58190", status: "email", amount: 75, issue: "Nov 14, 2026" },
+    { id: "v2", name: "Noah Patel", serial: "58102", status: "used", amount: 25, issue: "Oct 2, 2026" }
+  ];
+
+  function order() {
+    var S = P.state();
+    return {
+      name: P.recipientName(), buyer: S.to === "me" ? S.myName || "You" : S.sender,
+      buyerEmail: S.to === "me" ? S.myEmail : S.senderEmail, amount: P.value(), ship: P.SHIPPING[S.shipping].name,
+      shipPrice: P.shipCost(), orderNo: S.orderNo, placed: S.placedAt, message: S.to === "other" ? S.message : "",
+      addr: [S.addr1 + (S.addr2 ? ", " + S.addr2 : ""), S.city + ", " + S.state + " " + S.zip],
+      physical: S.format === "physical"
+    };
+  }
+  function fmt(d) { return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }); }
+  function fmtT(d) { return d.toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }); }
+  function expiry(d) { var x = new Date(d); x.setFullYear(x.getFullYear() + 1); return fmt(x); }
+  function badge(status) {
+    return ({
+      awaiting: '<span class="bdg warn">Awaiting card</span>',
+      linked: '<span class="bdg info">Ready to post</span>',
+      sent: '<span class="bdg ok">Active</span>',
+      email: '<span class="bdg ok">Active</span>',
+      used: '<span class="bdg info">Used</span>'
+    })[status];
+  }
+  function pretty(card) { return card ? card.replace(/(\d{4})(?=\d)/g, "$1 ") : ""; }
+
+  function shell(inner, opts) {
+    opts = opts || {};
+    var now = new Date();
+    return '<aside class="s-side"><div class="s-branch"><b>' + esc(P.SALON) + '</b><span>Short North</span></div>' +
+      '<div class="s-clock">' + now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) + '</div>' +
+      '<nav class="s-nav" aria-label="Salon app"><span>' + I.cal + 'Appointments</span><span>' + I.users + 'Clients</span><span>' + I.doc + 'Consultations</span><span>' + I.mega + 'Marketing</span>' +
+      '<span class="' + (opts.nav === "purchase" ? "on" : "") + '">' + I.cart + 'Purchase</span><span class="' + (opts.nav === "purchase" ? "" : "on") + '">' + I.brief + 'Manager</span><span>' + I.chat + 'Chat</span></nav></aside>' +
+      '<section class="s-panel">' + inner + '</section>';
+  }
+
+  function listView() {
+    var o = order();
+    var awaitingCount = (R.status === "awaiting" ? 1 : 0) + OTHERS.filter(function (x) { return x.status === "awaiting"; }).length;
+    var tabs = '<div class="s-tabs" role="tablist"><button class="' + (R.layout === "list" ? "on" : "") + '" data-stab="list">Client Vouchers</button><button>Voucher Campaigns</button>' +
+      (R.layout === "tab" ? '<button class="on">Physical Cards<span class="count">' + awaitingCount + '</span></button>' : '') + '</div>';
+    var head = '<div class="s-head"><button class="s-sq" aria-label="Back to Manager">' + I.back + '</button><h1>Vouchers</h1></div>';
+    var body;
+    if (R.layout === "list") {
+      var rows = [{ id: "me", name: o.name, serial: R.card || null, status: R.status, amount: o.amount, issue: R.sentAt ? fmt(R.sentAt) : "When sent", mine: true }].concat(OTHERS);
+      if (R.onlyAwaiting) rows = rows.filter(function (r) { return r.status === "awaiting"; });
+      body = '<div class="s-body"><div class="s-filters"><span class="s-search">' + I.search + 'Search by client name</span><span class="s-search">' + I.search + 'Search by serial</span></div>' +
+        '<div class="s-filters"><span class="s-search">' + I.cal + 'Search by issue date</span>' +
+        '<label class="s-check' + (R.onlyAwaiting ? ' on' : '') + '"><input type="checkbox" id="only-awaiting"' + (R.onlyAwaiting ? ' checked' : '') + '> Awaiting card</label>' +
+        '<label class="s-check"><input type="checkbox" disabled> Show Used</label><label class="s-check"><input type="checkbox" disabled> Archived only</label></div>' +
+        '<div class="s-tablewrap"><table class="s-table"><thead><tr><th>Client Name</th><th>Serial</th><th>Status</th><th>Issue Date</th><th>Original Balance</th><th>Remaining</th></tr></thead><tbody>' +
+        rows.map(function (r) {
+          return '<tr data-open="' + r.id + '"' + (r.mine ? ' class="hl"' : '') + '><td>' + esc(r.name) + '</td><td>' + (r.serial ? esc(pretty(r.serial)) : '<span class="s-notlinked">Card not linked</span>') + '</td><td>' + badge(r.status) + '</td><td>' + esc(r.issue) + '</td><td>' + m2(r.amount) + '</td><td>' + m2(r.status === "used" ? 0 : r.amount) + '</td></tr>';
+        }).join("") + '</tbody></table></div>' +
+        '<p class="sub" style="color:#6b7280;font-size:12px;margin:0">Physical cards show <b>Card not linked</b> until a card is scanned, so nobody can sell against the placeholder serial.</p></div>';
+    } else {
+      var all = [{ id: "me", name: o.name, status: R.status, amount: o.amount, ship: o.ship.replace(" shipping", ""), issue: fmt(o.placed), buyer: o.buyer, city: P.state().city + ", " + P.state().state, orderNo: o.orderNo, mine: true }]
+        .concat(OTHERS.filter(function (x) { return x.ship; }).map(function (x, i) { return Object.assign({ orderNo: "GC-31" + (4170 + i) }, x); }));
+      var f = R.tabFilter;
+      var shown = all.filter(function (r) { return f === "all" || r.status === f; });
+      function chip(k, label) { var n = all.filter(function (r) { return k === "all" || r.status === k; }).length; return '<button class="s-check' + (f === k ? ' on' : '') + '" data-tf="' + k + '">' + label + ' · ' + n + '</button>'; }
+      body = '<div class="s-body"><div class="s-filters">' + chip("awaiting", "Awaiting card") + chip("linked", "Ready to post") + chip("sent", "Sent") + chip("all", "All") + '</div>' +
+        '<div class="s-tablewrap"><table class="s-table"><thead><tr><th>Order</th><th>Recipient</th><th>Amount</th><th>Shipping</th><th>Ship to</th><th>Purchased</th><th>Status</th></tr></thead><tbody>' +
+        (shown.length ? shown.map(function (r) {
+          return '<tr data-open="' + r.id + '"' + (r.mine ? ' class="hl"' : '') + '><td>' + esc(r.orderNo) + '</td><td>' + esc(r.name) + '<div class="sub">from ' + esc(r.buyer) + '</div></td><td>' + m2(r.amount) + '</td><td>' + (r.ship === "Priority" ? '<span class="bdg danger">Priority</span>' : esc(r.ship)) + '</td><td>' + esc(r.city) + '</td><td>' + esc(r.issue) + '</td><td>' + (r.status === "sent" ? '<span class="bdg ok">Sent</span>' : badge(r.status)) + '</td></tr>';
+        }).join("") : '<tr><td colspan="7" style="text-align:center;color:#6b7280;padding:28px">Nothing here. All cards in this state are done.</td></tr>') +
+        '</tbody></table></div></div>';
+    }
+    var actions = '<div class="s-actions"><button class="e-btn">Print</button><button class="e-btn primary">+ Add Voucher</button></div>';
+    return shell(head + tabs + '<div style="display:grid;grid-template-rows:1fr auto;min-height:0">' + body + actions + '</div>');
+  }
+
+  function stepsBar() {
+    var st = R.status;
+    function cls(k) { var order = ["awaiting", "linked", "sent"]; var i = order.indexOf(st), j = order.indexOf(k); return j < i || st === "sent" ? "done" : (j === i ? "now" : ""); }
+    return '<div class="s-steps" aria-label="Fulfilment progress">' +
+      '<div class="s-step done"><span class="bar"></span><b>Paid online</b><span>' + fmtT(order().placed) + '</span></div>' +
+      '<div class="s-step ' + (st === "awaiting" ? "now" : "done") + '"><span class="bar"></span><b>Card linked</b><span>' + (R.linkedAt ? fmtT(R.linkedAt) : "Waiting for a card") + '</span></div>' +
+      '<div class="s-step ' + (st === "sent" ? "done" : (st === "linked" ? "now" : "")) + '"><span class="bar"></span><b>Sent</b><span>' + (R.sentAt ? fmtT(R.sentAt) : "Not yet") + '</span></div></div>';
+  }
+
+  function actionCard() {
+    var o = order();
+    if (R.status === "awaiting" || R.relinking) {
+      return '<div class="s-scanzone listening" id="scanzone"><div class="lead">' + I.scan + (R.relinking ? 'Scan the replacement card' : 'Scan the card you’re sending') + '</div>' +
+        '<div class="s-scan"><div class="s-f"><label for="card-input">Card number</label><input id="card-input" inputmode="numeric" autocomplete="off" placeholder="Scan or type the number on the back" value="' + esc(R.scanVal) + '">' +
+        (R.scanErr ? '<span class="err">' + R.scanErr + '</span>' : '<span class="hint">The scanner fills this in. The card becomes worth ' + m2(o.amount) + ' as soon as it’s linked.</span>') + '</div>' +
+        '<button class="e-btn primary" id="link-btn">' + (R.relinking ? 'Relink card' : 'Link card') + '</button></div>' +
+        '<div style="display:flex;gap:12px;flex-wrap:wrap"><button class="e-btn" id="sim-scan">' + I.scan + 'Simulate a scan</button><button class="e-btn" id="sim-dup">Try a card that’s already in use</button>' +
+        (R.relinking ? '<button class="e-btn" id="cancel-relink">Cancel</button>' : '') + '</div></div>';
+    }
+    if (R.status === "linked") {
+      return '<div class="s-alert ok">' + I.info + '<span>Card <b>' + esc(pretty(R.card)) + '</b> is linked and holds ' + m2(o.amount) + '. ' + (R.prevCard ? 'The previous card (' + esc(pretty(R.prevCard)) + ') no longer works. ' : '') + 'Pack it with the gift note and post it.</span></div>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="e-btn" id="slip">' + I.print + 'Print packing slip</button><button class="e-btn primary" id="sent-btn">' + I.truck + 'Mark as sent</button>' +
+        '<button class="e-btn link" id="relink">Wrong card? Relink</button></div>';
+    }
+    return '<div class="s-alert ok">' + I.info + '<span>Sent ' + fmtT(R.sentAt) + (R.tracking ? ' via ' + esc(R.carrier) + ', tracking <b>' + esc(R.tracking) + '</b>' : '') + '. The card is a normal active voucher now and can be redeemed at checkout.</span></div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="e-btn" id="slip">' + I.print + 'Reprint packing slip</button><button class="e-btn" data-salonnav="redeem">Try redeeming it</button></div>';
+  }
+
+  function commsLog() {
+    var o = order();
+    var items = [
+      { cls: "sent", ic: I.mail, t: "Order confirmation to " + esc(o.buyer), d: "Sent to " + esc(o.buyerEmail) + ". Order summary and what happens next. No voucher code: the card is the gift.", when: fmtT(o.placed), view: "confirm" },
+      { cls: "salon", ic: I.mail, t: "New order alert to the salon", d: "The existing online-voucher email to the salon’s inbox, so someone knows a card needs posting.", when: fmtT(o.placed), view: "salon" },
+      { cls: "none", ic: I.mute, t: "Recipient: nothing by email", d: esc(o.name) + " gets the card in the mail. No email spoils the surprise or leaks a usable code.", when: "" }
+    ];
+    if (R.linkedAt) items.push({ cls: "none", ic: I.mute, t: "Card linked: no message", d: "Linking is an internal step. Nobody is contacted.", when: fmtT(R.linkedAt) });
+    if (R.sentAt) {
+      items.push(R.notified
+        ? { cls: "sent", ic: I.truck, t: "“Your gift card has shipped” to " + esc(o.buyer), d: "Sent to " + esc(o.buyerEmail) + (R.tracking ? " with tracking " + esc(R.tracking) : "") + ".", when: fmtT(R.sentAt), view: "shipped" }
+        : { cls: "none", ic: I.mute, t: "Shipped: email skipped", d: "Staff chose not to email the buyer.", when: fmtT(R.sentAt) });
+    } else {
+      items.push({ cls: "none", ic: I.truck, t: "Next: “Your gift card has shipped”", d: "Goes to " + esc(o.buyer) + " when you mark the card as sent.", when: "" });
+    }
+    return '<ul class="s-log">' + items.map(function (x) {
+      return '<li class="' + x.cls + '"><span class="ic">' + x.ic + '</span><div><div class="t">' + x.t + '</div><div class="d">' + x.d + '</div>' + (x.view ? '<button class="e-btn link" data-mail="' + x.view + '" style="font-size:12px;margin-top:4px">View email</button>' : '') + '</div><span class="when">' + x.when + '</span></li>';
+    }).join("") + '</ul>';
+  }
+
+  function voucherView() {
+    var o = order();
+    var head = '<div class="s-head"><button class="s-sq" data-salonnav="list" aria-label="Back to vouchers">' + I.back + '</button><h1>Vouchers</h1><span style="margin-left:auto">' + badge(R.status) + '</span></div>';
+    var tabs = '<div class="s-tabs"><button class="on">Details</button><button>History</button></div>';
+    var body = '<div class="s-body" style="padding-top:0">' +
+      '<div class="s-two"><div class="lt"><h3>Physical card</h3><p>Bought online on ' + fmt(o.placed) + '. Order ' + esc(o.orderNo) + '. Link a card, post it, mark it sent.</p></div>' +
+        '<div class="s-card">' + stepsBar() + actionCard() + '</div></div>' +
+      '<div class="s-two"><div class="lt"><h3>Shipping</h3><p>Where the card goes, and how fast the buyer paid for.</p></div>' +
+        '<div class="s-card"><div class="s-grid">' +
+          '<div class="s-f"><span class="l">Ship to</span><div class="v s-addr">' + esc(o.name) + '<br>' + esc(o.addr[0]) + '<br>' + esc(o.addr[1]) + '</div></div>' +
+          '<div class="s-f"><span class="l">Shipping method</span><div class="v">' + esc(o.ship) + (o.shipPrice ? ' · paid ' + m2(o.shipPrice) : ' · free') + '<br><span style="color:#6b7280;font-size:12px">Post within 2 business days</span></div></div>' +
+          '<div class="s-f"><span class="l">Bought by</span><div class="v">' + esc(o.buyer) + '<br><span style="color:#6b7280;font-size:12px">' + esc(o.buyerEmail) + '</span></div></div>' +
+          '<div class="s-f"><span class="l">Gift note</span><div class="v' + (o.message ? '' : ' muted') + '">' + (o.message ? '“' + esc(o.message) + '”' : 'No message') + '</div></div>' +
+        '</div></div></div>' +
+      '<div class="s-two"><div class="lt"><h3>Messages</h3><p>What the buyer and recipient hear from you, and when.</p></div><div class="s-card">' + commsLog() + '</div></div>' +
+      '<div class="s-two"><div class="lt"><h3>Voucher details</h3><p>You can edit the properties of a voucher here.</p></div>' +
+        '<div class="s-card"><div class="s-grid">' +
+          '<div class="s-f"><span class="l">Serial</span><div class="v' + (R.card ? '' : ' muted') + '">' + (R.card ? esc(pretty(R.card)) : 'Set when a card is linked') + '</div></div>' +
+          '<div class="s-f"><span class="l">Client</span><div class="v">' + esc(o.name) + '</div></div>' +
+          '<div class="s-f"><span class="l">Issue Date</span><div class="v' + (R.sentAt ? '' : ' muted') + '">' + (R.sentAt ? fmt(R.sentAt) : 'Set when the card is sent') + '</div></div>' +
+          '<div class="s-f"><span class="l">Expiry Date</span><div class="v' + (R.sentAt ? '' : ' muted') + '">' + (R.sentAt ? expiry(R.sentAt) : '12 months after it’s sent') + '</div></div>' +
+          '<div class="s-f"><span class="l">Original Balance</span><div class="v">' + m2(o.amount) + '</div></div>' +
+          '<div class="s-f"><span class="l">Remaining Balance</span><div class="v">' + m2(R.redeemed ? Math.max(0, o.amount - 65) : o.amount) + '</div></div>' +
+        '</div></div></div>' +
+      '</div>';
+    return shell(head + tabs + '<div style="overflow:auto">' + body + '</div>');
+  }
+
+  function redeemView() {
+    var o = order();
+    var head = '<div class="s-head"><h1>Purchase</h1></div>';
+    var linked = R.status !== "awaiting";
+    var bal = R.redeemed ? Math.max(0, o.amount - 65) : o.amount;
+    var slide = '<div class="s-slide"><h3>Use voucher</h3><div class="s-f"><label for="redeem-input">Enter or scan voucher</label>' +
+      '<div style="display:grid;grid-template-columns:1fr auto"><input id="redeem-input" placeholder="00000" value="' + esc(R.redeemVal || "") + '" style="border-radius:6px 0 0 6px"><button class="e-btn" aria-label="Open calculator" style="border-radius:0 6px 6px 0;height:40px">' + I.calc + '</button></div>' +
+      (R.redeemErr ? '<span class="err">' + esc(R.redeemErr) + '</span>' : '') + '</div>' +
+      '<button class="e-btn" id="redeem-scan">' + I.scan + (linked ? 'Simulate scanning ' + esc(o.name) + '’s card' : 'Simulate scanning an unlinked card') + '</button>' +
+      (R.redeemFound ? '<div class="s-vfound"><div class="ln"><b>' + esc(o.name) + '</b>' + badge("sent") + '</div><div class="ln"><span>Serial</span><span>' + esc(pretty(R.card)) + '</span></div><div class="ln"><span>Balance</span><b>' + m2(bal) + '</b></div><div class="ln"><span>Expires</span><span>' + expiry(R.sentAt || o.placed) + '</span></div>' +
+        (R.redeemed ? '<div class="s-alert ok" style="margin-top:4px">' + I.info + '<span>Applied ' + m2(Math.min(65, o.amount)) + '. Remaining ' + m2(bal) + ' stays on the card.</span></div>' : '<button class="e-btn primary" id="apply">Apply ' + m2(Math.min(65, o.amount)) + '</button>') + '</div>' : '') +
+      '<p style="margin:0;color:#6b7280;font-size:12px">Nothing new here: this is today’s voucher payment. The card’s barcode is the voucher serial, so the existing lookup finds it.</p></div>';
+    var basket = '<div class="s-basket"><b>Basket · ' + esc(o.name) + '</b><div class="ln"><span>Signature Blowout</span><span>$65.00</span></div><div class="ln" style="color:#6b7280"><span>with Taylor · 45 min</span><span></span></div>' +
+      '<div class="ln tot"><span>Total</span><span>$65.00</span></div>' + (R.redeemed ? '<div class="ln" style="color:#166534"><span>Gift card</span><span>−' + m2(Math.min(65, o.amount)) + '</span></div><div class="ln tot"><span>To pay</span><span>' + m2(Math.max(0, 65 - o.amount)) + '</span></div>' : '') + '</div>';
+    return shell(head + '<div class="s-body"><div class="s-pos">' + basket + slide + '</div></div>', { nav: "purchase" });
+  }
+
+  function render() {
+    root.innerHTML = ({ list: listView, voucher: voucherView, redeem: redeemView })[R.view]();
+    document.querySelectorAll(".proto [data-salon]").forEach(function (b) { b.setAttribute("aria-current", b.dataset.salon === R.view ? "step" : "false"); });
+    document.querySelectorAll(".proto [data-layout]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.layout === R.layout)); });
+    try { history.replaceState(null, "", "#salon-" + R.view); } catch (e) {}
+    var ci = document.getElementById("card-input"); if (ci && R.focusScan) { ci.focus(); R.focusScan = false; }
+  }
+  function show(view) {
+    document.body.classList.add("salon-mode");
+    document.querySelectorAll(".proto [data-go]").forEach(function (b) { b.setAttribute("aria-current", "false"); });
+    R.view = view; if (view === "voucher") R.focusScan = R.status === "awaiting";
+    render(); window.scrollTo(0, 0);
+  }
+  function toast(msg) { toastEl.textContent = msg; toastEl.hidden = false; clearTimeout(toast._t); toast._t = setTimeout(function () { toastEl.hidden = true; }, 3200); }
+
+  function modal(html, wide) {
+    overlay.innerHTML = '<div class="s-modal' + (wide ? ' wide' : '') + '" role="dialog" aria-modal="true">' + html + '</div>';
+    overlay.hidden = false;
+    var f = overlay.querySelector("input, button.primary, button"); if (f) f.focus();
+  }
+  function closeModal() { overlay.hidden = true; overlay.innerHTML = ""; }
+
+  var TAKEN = { "6034120000048812": "Marcus Chen", "6034120000047729": "Emma Garcia", "58190": "Ava Thompson", "58102": "Noah Patel" };
+  function link(raw) {
+    var v = String(raw || "").replace(/\s+/g, "");
+    R.scanVal = raw || "";
+    if (!v) { R.scanErr = "Scan a card or type its number."; render(); return; }
+    if (!/^[A-Za-z0-9]{5,20}$/.test(v)) { R.scanErr = "That doesn’t look like a card number. Use letters and digits only, 5–20 characters."; render(); return; }
+    if (TAKEN[v]) { R.scanErr = "This card is already linked to a voucher for <b>" + esc(TAKEN[v]) + "</b>. Use a new card."; render(); return; }
+    if (v === R.card) { R.scanErr = "That’s the card already linked to this voucher."; render(); return; }
+    if (R.card) { R.prevCard = R.card; }
+    R.card = v; R.linkedAt = new Date(); R.status = "linked"; R.scanErr = ""; R.scanVal = ""; R.relinking = false;
+    render();
+    toast((R.prevCard ? "Card relinked. " : "Card linked. ") + "Serial is now " + pretty(v) + ".");
+  }
+
+  function slipHtml() {
+    var o = order();
+    return '<div class="mh"><h2>Packing slip</h2><p>Print it, pop it in with the card, and post.</p></div><div class="mb"><div class="slip">' +
+      '<div class="row"><b>' + esc(P.SALON) + '</b><span>Order ' + esc(o.orderNo) + '</span></div>' +
+      '<div class="row"><div><div style="color:#6b7280;font-size:12px">Ship to</div><div style="line-height:19px">' + esc(o.name) + '<br>' + esc(o.addr[0]) + '<br>' + esc(o.addr[1]) + '</div></div><div style="text-align:right"><div style="color:#6b7280;font-size:12px">Method</div><b>' + esc(o.ship) + '</b></div></div>' +
+      '<div class="note">' + (o.message ? '“' + esc(o.message) + '”<br><span style="font-style:normal;font-size:12px">— ' + esc(o.buyer) + '</span>' : 'A gift for you from ' + esc(o.buyer)) + '</div>' +
+      '<div class="chk"><span>Card ' + (R.card ? esc(pretty(R.card)) : '(not linked yet)') + ' holds ' + m2(o.amount) + '</span><span>Gift note enclosed</span><span>No receipt or price in the envelope</span></div>' +
+      '</div></div><div class="mf"><button class="e-btn" data-close>Close</button><button class="e-btn primary" data-close>Print</button></div>';
+  }
+
+  function sentModal() {
+    var o = order();
+    modal('<div class="mh"><h2>Mark as sent</h2><p>The card is in the mail. We’ll move this order to Sent.</p></div><div class="mb">' +
+      '<div style="display:grid;grid-template-columns:120px 1fr;gap:10px"><div class="s-f"><label for="carrier">Carrier</label><input id="carrier" value="' + esc(R.carrier) + '"></div>' +
+      '<div class="s-f"><label for="tracking">Tracking number <span style="color:#6b7280;font-weight:400">(optional)</span></label><input id="tracking" placeholder="9400 1000 0000 0000 0000 00" value="' + esc(R.tracking) + '"></div></div>' +
+      '<div class="s-alert warn">' + I.info + '<span>The card’s 12 months starts today. It will expire on <b>' + expiry(new Date()) + '</b>.</span></div>' +
+      '<label class="s-opt"><input type="checkbox" id="notify" checked><span>Email <b>' + esc(o.buyer) + '</b> (' + esc(o.buyerEmail) + ') that the card has shipped</span></label>' +
+      '<div class="s-alert info">' + I.info + '<span>' + esc(o.name) + ' isn’t emailed, so the surprise stays intact.</span></div>' +
+      '</div><div class="mf"><button class="e-btn" data-close>Cancel</button><button class="e-btn primary" id="confirm-sent">Mark as sent</button></div>');
+  }
+
+  function mailHtml(kind) {
+    var o = order(), S = P.state();
+    var meta = function (to, subj) { return '<div class="meta"><span><b>From:</b> ' + esc(P.SALON) + '</span><span><b>To:</b> ' + esc(to) + '</span><span><b>Subject:</b> ' + esc(subj) + '</span></div>'; };
+    if (kind === "shipped") {
+      return '<div class="mail" style="border:0">' + meta(o.buyerEmail, "Your gift card is on its way") +
+        '<div class="hero"><span style="font-size:13px;opacity:.85">' + esc(P.SALON) + '</span><h2>It’s in the mail!</h2><span>Your ' + m2(o.amount) + ' gift card for ' + esc(o.name) + ' has shipped.</span></div>' +
+        '<div class="content"><p>Hi ' + esc(o.buyer) + ',</p><p>Good news: we’ve loaded your gift card and sent it ' + esc(o.ship.toLowerCase()) + ' to:</p><p style="line-height:20px"><b>' + esc(o.name) + '</b><br>' + esc(o.addr[0]) + '<br>' + esc(o.addr[1]) + '</p>' +
+        (R.tracking ? '<p>Tracking: <b>' + esc(R.carrier) + ' ' + esc(R.tracking) + '</b></p>' : '') +
+        '<p>It should arrive ' + P.arrival() + '. The card is ready to use at ' + esc(P.SALON) + ' as soon as it arrives, and it’s valid for 12 months, until <b>' + expiry(R.sentAt || new Date()) + '</b>.</p><p>If it doesn’t turn up, reply to this email and we’ll cancel it and send a new one.</p></div></div>';
+    }
+    if (kind === "salon") {
+      return '<div class="mail" style="border:0">' + meta("frontdesk@mapleandmain.example", "New online gift card order: physical card to post") +
+        '<div class="content"><p><b>A physical gift card was bought online.</b></p><p>' + m2(o.amount) + ' for ' + esc(o.name) + ', bought by ' + esc(o.buyer) + '. ' + esc(o.ship) + '.</p>' +
+        '<p>Open <b>Manager → Vouchers</b>, find the voucher marked <b>Awaiting card</b>, scan a card to link it, then post it within 2 business days.</p></div></div>';
+    }
+    var html = '<div class="mail" style="border:0">' + meta(o.buyerEmail, "Your gift card order " + o.orderNo) +
+      '<div class="hero"><span style="font-size:13px;opacity:.85">' + esc(P.SALON) + '</span><h2>Thanks for your order!</h2><span>Your physical gift card is being prepared.</span></div>' +
+      '<div class="content"><p>Hi ' + esc(o.buyer) + ',</p><p>We’ve received your order for a <b>' + m2(o.amount) + '</b> gift card for <b>' + esc(o.name) + '</b>. Our team will load it and mail it within 2 business days, and we’ll let you know when it ships.</p>' +
+      '<p>Total paid: <b>' + m2(P.total()) + '</b> (gift card ' + m2(o.amount) + ', ' + esc(o.ship.toLowerCase()) + ' ' + (o.shipPrice ? m2(o.shipPrice) : 'free') + ').</p></div></div>';
+    return html;
+  }
+
+  root.addEventListener("click", function (ev) {
+    var t = ev.target.closest("button, tr[data-open], label");
+    if (!t) return;
+    if (t.dataset.open) {
+      if (t.dataset.open === "me") { if (!order().physical) { toast("This order was an email gift card. Pick Physical card on the client site to see fulfilment."); return; } show("voucher"); }
+      else toast("Example row. Open the highlighted order to walk the flow.");
+      return;
+    }
+    if (t.dataset.salonnav) { show(t.dataset.salonnav); return; }
+    if (t.dataset.tf) { R.tabFilter = t.dataset.tf; render(); return; }
+    if (t.dataset.stab === "list") { R.layout = "list"; render(); return; }
+    if (t.dataset.mail) { modal(mailHtml(t.dataset.mail) + '<div class="mf"><button class="e-btn primary" data-close>Close</button></div>', true); return; }
+    switch (t.id) {
+      case "link-btn": link(document.getElementById("card-input").value); break;
+      case "sim-scan": link(CARD_PREFIX + String(nextCard++)); break;
+      case "sim-dup": link("6034120000047729"); break;
+      case "relink": R.relinking = true; R.scanErr = ""; R.focusScan = true; render(); break;
+      case "cancel-relink": R.relinking = false; R.scanErr = ""; render(); break;
+      case "slip": modal(slipHtml()); break;
+      case "sent-btn": sentModal(); break;
+      case "redeem-scan":
+        if (R.status === "awaiting") { R.redeemVal = "6034120000059999"; R.redeemErr = "No voucher found with that serial. (A card only works once it’s linked.)"; R.redeemFound = false; }
+        else { R.redeemVal = pretty(R.card); R.redeemErr = ""; R.redeemFound = true; }
+        render(); break;
+      case "apply": R.redeemed = true; render(); toast("Gift card applied."); break;
+    }
+  });
+  root.addEventListener("change", function (ev) { if (ev.target.id === "only-awaiting") { R.onlyAwaiting = ev.target.checked; render(); } });
+  root.addEventListener("keydown", function (ev) { if (ev.target.id === "card-input" && ev.key === "Enter") { ev.preventDefault(); link(ev.target.value); } });
+
+  overlay.addEventListener("click", function (ev) {
+    if (ev.target === overlay || ev.target.closest("[data-close]")) { closeModal(); return; }
+    if (ev.target.id === "confirm-sent") {
+      R.carrier = document.getElementById("carrier").value || "USPS";
+      R.tracking = document.getElementById("tracking").value.trim();
+      R.notified = document.getElementById("notify").checked;
+      R.status = "sent"; R.sentAt = new Date(); closeModal(); render();
+      toast((R.notified ? "Marked as sent. " + order().buyer + " has been emailed. " : "Marked as sent. ") + "Valid until " + expiry(R.sentAt) + ".");
+    }
+  });
+  document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && !overlay.hidden) closeModal(); });
+
+  /* Hardware scanner support: fast keystrokes ending in Enter, like {{barcode-scan}} in my-phorest-ember. */
+  (function () {
+    var buf = "", last = 0, fast = false;
+    window.addEventListener("keydown", function (ev) {
+      if (!document.body.classList.contains("salon-mode") || R.view !== "voucher" || !(R.status === "awaiting" || R.relinking)) return;
+      if (ev.target && ev.target.id === "card-input") return;
+      var now = ev.timeStamp;
+      if (ev.key === "Enter") { if (fast && buf.length >= 5) { ev.preventDefault(); link(buf); } buf = ""; fast = false; return; }
+      if (ev.key.length !== 1) return;
+      fast = last && now - last < 100 ? true : (buf.length ? false : fast);
+      if (!(last && now - last < 100)) buf = "";
+      buf += ev.key; last = now;
+    }, true);
+  })();
+
+  document.querySelectorAll(".proto [data-salon]").forEach(function (b) { b.addEventListener("click", function () { show(b.dataset.salon); }); });
+  document.querySelectorAll(".proto [data-layout]").forEach(function (b) { b.addEventListener("click", function () { R.layout = b.dataset.layout; if (R.view !== "list") show("list"); else render(); }); });
+
+  window.PGCSalon = { reset: function () { R = freshSalon(); nextCard = 1173; } };
+
+  var start = window.__pgcStart || "";
+  if (start.indexOf("salon-") === 0) { var v = start.slice(6); show(["list", "voucher", "redeem"].indexOf(v) >= 0 ? v : "list"); }
+})();
+</script>
+
+</html>

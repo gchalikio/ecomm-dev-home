@@ -23,6 +23,7 @@ claude          # start sessions here, not inside a single repo
 | `.claude/skills/prototype` | Building clickable prototypes that look like phorest-ecomm and my-phorest-ember, with the real tokens and copy |
 | `.claude/skills/run-locally` | Running my-phorest-ember on a Mac for spikes and demos, and the setup problems that cost us time |
 | `shape-ups/` | One folder per shaped-up feature. Start with `physical-gift-cards/` |
+| `share/` | Standalone pages anyone can open in a browser: `handover.html` first. Regenerate with `tools/export-pages` |
 
 For how the repos wire together, ask for `ecomm:tress` (phorest/claude marketplace). This repo doesn't copy that map; it points at it.
 
