@@ -11,7 +11,7 @@ A customer buys a physical gift card online. Staff scan a real card to link it t
 | Design doc | [design.md](design.md) | Builders: what exists, the approach, what changes per repo, open decisions |
 | Team visual | [share/physical-gift-cards-visual.html](../../share/physical-gift-cards-visual.html) | The meeting: journey, the serial-relink mechanism, repos, approaches, open questions |
 | Clickable prototype | [share/physical-gift-cards-prototype.html](../../share/physical-gift-cards-prototype.html) | Customers and salons: purchase flow (steps 1–5), salon fulfilment (6–7), redeem (8). `#salon-list` opens the salon side |
-| Ember spike | `~/development/my-phorest-ember-physical-cards`, branch `spike/physical-gift-cards` (local) | The real app with Mirage data: badges, Awaiting card filter, Physical Cards tab, Link card / Mark as sent / messages on the voucher page |
+| Ember spike | [my-phorest-ember #7451](https://github.com/phorest/my-phorest-ember/pull/7451) (draft, **do not merge**), branch `spike/physical-gift-cards` | The real app with Mirage data: badges, Awaiting card filter, Physical Cards tab, Link card / Mark as sent / messages on the voucher page |
 
 Open the `share/` files in any browser: double-click after cloning, or drop them in Slack or Drive. `visual.html` and `prototype.html` here are the sources; run `tools/export-pages` after editing them.
 
