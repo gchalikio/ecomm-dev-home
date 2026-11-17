@@ -1,4 +1,4 @@
-# Ecomm Shape-up — Home Repo
+# ecomm-team-home
 
 Start sessions here. This repo holds no product code; it points at the Ecomm team's repos, which are cloned into
 `repos/` (gitignored). Each repo keeps its own history, remote and build commands. Read its `CLAUDE.md` / `AGENTS.md` /

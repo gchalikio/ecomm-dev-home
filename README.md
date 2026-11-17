@@ -1,11 +1,11 @@
-# Ecomm Shape-up
+# ecomm-team-home
 
 One place to work on the Ecommerce team's codebase with Claude Code: every ecomm repo pulled down, skills for shaping features up, and a worked example.
 
 ## Start
 
 ```bash
-git clone <this repo> ~/development/ecomm-team
+git clone git@github.com:phorest/ecomm-team-home.git ~/development/ecomm-team
 cd ~/development/ecomm-team
 ./sync          # clones missing repos into repos/, fast-forwards the rest
 claude          # start sessions here, not inside a single repo
