@@ -1,0 +1,326 @@
+<title>Physical Gift Cards Online</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column; journey as three swimlanes; mechanism as a before/after card pair */
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --ink: #17202b;
+  --muted: #5b6676;
+  --line: #dde2e9;
+  --accent: #0f7b6c;
+  --accent-soft: #e2f3ef;
+  --warn: #a15c07;
+  --warn-soft: #fbf0df;
+  --new: #2f5fd0;
+  --new-soft: #e6edfb;
+  --font-display: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f141a; --surface: #171e27; --ink: #e6ebf1; --muted: #9aa6b5; --line: #2a3441;
+    --accent: #3cc2ad; --accent-soft: #123430; --warn: #f0b25a; --warn-soft: #3a2a12;
+    --new: #7fa3ff; --new-soft: #1b2847; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f141a; --surface: #171e27; --ink: #e6ebf1; --muted: #9aa6b5; --line: #2a3441;
+  --accent: #3cc2ad; --accent-soft: #123430; --warn: #f0b25a; --warn-soft: #3a2a12;
+  --new: #7fa3ff; --new-soft: #1b2847; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 40px 64px;
+}
+.wrap { max-width: 1040px; margin: 0 auto; display: grid; gap: 56px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
+h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.1; }
+h2 { font-size: 24px; }
+h3 { font-size: 16px; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.mono { font-family: var(--font-mono); }
+section { display: grid; gap: 18px; }
+.lede { font-size: 17px; color: var(--muted); }
+
+header.top { display: grid; gap: 14px; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); }
+.chip.accent { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+
+/* Journey swimlanes */
+.lanes { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.lanes-grid { display: grid; grid-template-columns: 120px repeat(6, minmax(150px, 1fr)); min-width: 1000px; }
+.lane-label { font-family: var(--font-display); font-weight: 600; font-size: 13px; padding: 14px; border-top: 1px solid var(--line); color: var(--muted); }
+.lane-label:first-of-type { border-top: 0; }
+.cell { padding: 10px; border-top: 1px solid var(--line); border-left: 1px dashed var(--line); min-height: 96px; }
+.step-head { font-family: var(--font-display); font-weight: 600; font-size: 12px; padding: 12px 10px; border-left: 1px dashed var(--line); color: var(--muted); letter-spacing: 0.04em; }
+.corner { padding: 12px 14px; }
+.card { border-radius: 8px; padding: 9px 10px; font-size: 13px; line-height: 1.4; border: 1px solid var(--line); background: var(--bg); display: grid; gap: 4px; }
+.card b { font-weight: 600; }
+.card .where { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+.card.new { border-color: var(--new); background: var(--new-soft); }
+.card.reuse { border-color: var(--accent); background: var(--accent-soft); }
+.legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 12px; height: 12px; border-radius: 3px; border: 1px solid; display: inline-block; }
+.sw.new { background: var(--new-soft); border-color: var(--new); }
+.sw.reuse { background: var(--accent-soft); border-color: var(--accent); }
+.sw.same { background: var(--bg); border-color: var(--line); }
+
+/* Serial swap */
+.swap { display: grid; grid-template-columns: 1fr auto 1fr; gap: 18px; align-items: center; }
+.vcard { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; display: grid; gap: 12px; min-width: 0; }
+.vcard .label { font-size: 12px; color: var(--muted); }
+.barcode { height: 54px; width: 100%; display: block; }
+.serial { font-family: var(--font-mono); font-size: 18px; font-weight: 600; letter-spacing: 0.12em; }
+.serial.dim { color: var(--muted); text-decoration: line-through; }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; font-size: 13px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; font-variant-numeric: tabular-nums; }
+.arrow { font-family: var(--font-display); font-weight: 600; color: var(--new); text-align: center; font-size: 13px; display: grid; gap: 4px; justify-items: center; }
+.arrow svg { width: 44px; height: 20px; }
+.rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.rule { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px; font-size: 14px; display: grid; gap: 4px; }
+.rule h3 { font-size: 14px; }
+
+/* Repo map */
+.repos { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+.repo { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 8px; align-content: start; }
+.repo .name { font-family: var(--font-mono); font-weight: 600; font-size: 14px; }
+.repo .owner { font-size: 12px; color: var(--muted); }
+.repo ul { margin: 0; padding-left: 18px; font-size: 14px; display: grid; gap: 4px; }
+.tag { justify-self: start; font-size: 11px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; padding: 3px 8px; border-radius: 4px; }
+.tag.new { background: var(--new-soft); color: var(--new); }
+.tag.reuse { background: var(--accent-soft); color: var(--accent); }
+.tag.dep { background: var(--warn-soft); color: var(--warn); }
+
+/* Approaches */
+.approaches { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; min-width: 640px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; font-size: 14px; }
+th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--font-display); font-size: 13px; color: var(--muted); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+tr.chosen td { background: var(--accent-soft); }
+tr.chosen td:first-child { font-weight: 600; color: var(--accent); }
+
+/* Lists */
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+.list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.list li { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font-size: 14px; display: grid; gap: 2px; }
+.list li b { font-weight: 600; }
+.list.warn li { border-left: 3px solid var(--warn); }
+.list.no li { border-left: 3px solid var(--muted); }
+.who { font-size: 12px; color: var(--muted); }
+
+footer { font-size: 13px; color: var(--muted); display: grid; gap: 4px; }
+a { color: var(--accent); }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+@media (max-width: 720px) {
+  .swap { grid-template-columns: 1fr; }
+  .arrow svg { transform: rotate(90deg); }
+}
+</style>
+
+<div class="wrap">
+
+<header class="top">
+  <div class="eyebrow">Ecommerce · design for team discussion</div>
+  <h1>Physical gift cards, bought online</h1>
+  <p class="lede">A customer pays online for a physical card. Staff scan a real card to link it to the voucher that's already paid for, then post it. The card redeems exactly like the cards salons sell in-house today.</p>
+  <div class="meta">
+    <span class="chip accent">Committed for Q2 2027</span>
+    <span class="chip">Driver: Penzone</span>
+    <span class="chip">PID-22</span>
+    <span class="chip">Approach A · relink the serial</span>
+  </div>
+</header>
+
+<section>
+  <div class="eyebrow">The journey</div>
+  <h2>Who does what, and where it runs</h2>
+  <div class="legend">
+    <span><i class="sw new"></i>New work</span>
+    <span><i class="sw reuse"></i>Exists today, reused</span>
+    <span><i class="sw same"></i>Unchanged</span>
+  </div>
+  <div class="lanes" role="region" aria-label="Journey swimlanes" tabindex="0">
+    <div class="lanes-grid">
+      <div class="corner"></div>
+      <div class="step-head">1 · BUY</div>
+      <div class="step-head">2 · RECORD</div>
+      <div class="step-head">3 · SEE ORDER</div>
+      <div class="step-head">4 · LINK CARD</div>
+      <div class="step-head">5 · POST IT</div>
+      <div class="step-head">6 · SPEND IT</div>
+
+      <div class="lane-label">Customer</div>
+      <div class="cell"><div class="card new"><b>Chooses physical</b>Value, recipient, delivery address, shipping option, total incl. shipping.<span class="where">phorest-ecomm (OGV)</span></div></div>
+      <div class="cell"><div class="card new"><b>Confirmation</b>"Your card is on its way." No serial, no barcode.<span class="where">phorest-ecomm</span></div></div>
+      <div class="cell"></div>
+      <div class="cell"></div>
+      <div class="cell"></div>
+      <div class="cell"><div class="card"><b>Recipient</b> brings the card to the salon.</div></div>
+
+      <div class="lane-label">System</div>
+      <div class="cell"><div class="card reuse"><b>Stripe payment</b>Basket + payment via PHAB.<span class="where">phorest-me-backend</span></div></div>
+      <div class="cell"><div class="card reuse"><b>Purchase + voucher</b>Random serial, no recipient email. Shipping order attached.<span class="where">Memento</span></div></div>
+      <div class="cell"><div class="card reuse"><b>Salon notified</b>Existing "online voucher sold" email.<span class="where">Memento</span></div></div>
+      <div class="cell"><div class="card new"><b>Serial replaced</b>Card barcode becomes the serial. Audited.<span class="where">Memento · new endpoint</span></div></div>
+      <div class="cell"></div>
+      <div class="cell"><div class="card"><b>Lookup by serial</b>Finds the same voucher, same balance.<span class="where">Memento</span></div></div>
+
+      <div class="lane-label">Staff</div>
+      <div class="cell"></div>
+      <div class="cell"></div>
+      <div class="cell"><div class="card reuse"><b>Online Store → Orders</b>Paid order with address and shipping choice.<span class="where">phorest-desktop-ember</span></div></div>
+      <div class="cell"><div class="card new"><b>Link card</b>Scan or type the barcode on the order.<span class="where">phorest-desktop-ember</span></div></div>
+      <div class="cell"><div class="card reuse"><b>Mark sent</b>Pack, post, set status to SENT.<span class="where">phorest-desktop-ember</span></div></div>
+      <div class="cell"><div class="card"><b>Voucher payment</b>Calculator icon → scan card. No change.<span class="where">POS</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">The one new mechanism</div>
+  <h2>The card's barcode becomes the voucher's serial</h2>
+  <p>In Memento the serial <em>is</em> the barcode. That's why a card scanned in the salon just works. So instead of adding a second identifier, we swap the serial once the card is in hand. Archiving already rewrites serials this way, and purchases and payments point at the voucher, not the serial.</p>
+  <div class="swap">
+    <div class="vcard">
+      <div class="label">At payment · created by Memento</div>
+      <canvas class="barcode" data-code="V8K2Q7XM" aria-label="Random serial barcode"></canvas>
+      <div class="serial dim">V8K2Q7XM</div>
+      <dl class="kv"><dt>Balance</dt><dd>€50.00</dd><dt>Channel</dt><dd>ONLINE</dd><dt>Shown to customer</dt><dd>Never</dd></dl>
+    </div>
+    <div class="arrow" aria-hidden="true">
+      <svg viewBox="0 0 44 20"><path d="M2 10h36m-8-7 8 7-8 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      staff scan
+    </div>
+    <div class="vcard">
+      <div class="label">After linking · physical card in the envelope</div>
+      <canvas class="barcode" data-code="4006381333931" aria-label="Physical card barcode"></canvas>
+      <div class="serial">4006381333931</div>
+      <dl class="kv"><dt>Balance</dt><dd>€50.00 (unchanged)</dd><dt>Channel</dt><dd>ONLINE</dd><dt>Old serial</dt><dd>Stops working</dd></dl>
+    </div>
+  </div>
+  <div class="rules">
+    <div class="rule"><h3>Only online physical orders</h3>Sold ONLINE, with a shipping order on the purchase.</div>
+    <div class="rule"><h3>Only while unspent</h3>Remaining balance equals original balance.</div>
+    <div class="rule"><h3>Unique in the business</h3>Reuses the existing uniqueness check. A duplicate is a clear error.</div>
+    <div class="rule"><h3>Relink for mistakes and lost cards</h3>Same rules, audited. The previous card dies the moment it's replaced.</div>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">What changes, by repo</div>
+  <h2>Four repos, two of them not ours</h2>
+  <div class="repos">
+    <div class="repo">
+      <span class="tag new">New work · Ecomm</span>
+      <div class="name">phorest-ecomm</div>
+      <div class="owner">Ecommerce</div>
+      <ul><li>Digital / physical choice on OGV purchase</li><li>Recipient + address + shipping, total before pay</li><li>Physical confirmation copy</li></ul>
+    </div>
+    <div class="repo">
+      <span class="tag new">New work · Ecomm</span>
+      <div class="name">phorest-me-backend</div>
+      <div class="owner">Ecommerce</div>
+      <ul><li>Physical flag + delivery details on voucher basket item</li><li>Create shipping order after payment, like retail does</li><li>Idempotent on payment retries</li></ul>
+    </div>
+    <div class="repo">
+      <span class="tag dep">Dependency</span>
+      <div class="name">Memento</div>
+      <div class="owner">Core / voucher owners</div>
+      <ul><li>Endpoint to replace a voucher's serial, with guards + audit</li><li>Physical-card shipping settings (or reuse retail's)</li></ul>
+    </div>
+    <div class="repo">
+      <span class="tag dep">Dependency</span>
+      <div class="name">phorest-desktop-ember</div>
+      <div class="owner">Desktop owners</div>
+      <ul><li>Voucher orders in Online Store → Orders</li><li>"Link card" action on the order</li><li>Linked / not linked visible on the list</li></ul>
+    </div>
+  </div>
+  <p class="who">Unchanged: online-voucher-service (digital stays as is until OGV replaces it), in-salon voucher sale, POS redemption.</p>
+</section>
+
+<section>
+  <div class="eyebrow">Why this way</div>
+  <h2>Three ways to link a card</h2>
+  <div class="approaches">
+    <table>
+      <thead><tr><th>Approach</th><th>How</th><th>Cost</th><th>Catch</th></tr></thead>
+      <tbody>
+        <tr class="chosen"><td>A · Relink the serial</td><td>Create voucher at payment, swap serial to the card barcode when staff scan.</td><td>One Memento endpoint, one desktop action</td><td>A random serial exists until linking. Never shown to the customer.</td></tr>
+        <tr><td>B · Create at scan</td><td>Take payment now, create the voucher only when the card is scanned.</td><td>New "paid, not issued" state in Memento</td><td>Paid money with no voucher behind it. A gap in liability reports.</td></tr>
+        <tr><td>C · Second barcode field</td><td>Add a barcode identifier next to the serial.</td><td>Every voucher lookup searches two fields</td><td>Touches POS, desktop and reports. Most cross-team work.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="two">
+  <div style="display:grid;gap:14px;align-content:start">
+    <div class="eyebrow">Talk through with the team</div>
+    <h2>Open questions</h2>
+    <ul class="list warn">
+      <li><b>When does OGV land, and who finishes it?</b>Physical cards sit on top of it. Today it's two unmerged spikes.<span class="who">Ecomm leads</span></li>
+      <li><b>Cancelling a physical order</b>The voucher exists from payment. Do we void it, refund it, or both?<span class="who">Product + finance</span></li>
+      <li><b>Penzone's card barcodes</b>Format and length must fit the voucher serial.<span class="who">Penzone discovery</span></li>
+      <li><b>Shipping money on the purchase</b>Shipping is charged but must never become voucher credit.<span class="who">Spike</span></li>
+      <li><b>Orders screen with voucher-only orders</b>It's built around retail products today.<span class="who">Spike + desktop owners</span></li>
+      <li><b>Which branch fulfils</b>Can Penzone's central team fulfil for several locations?<span class="who">Product</span></li>
+    </ul>
+  </div>
+  <div style="display:grid;gap:14px;align-content:start">
+    <div class="eyebrow">Out of scope for Q2</div>
+    <h2>Not in this build</h2>
+    <ul class="list no">
+      <li><b>Carrier integration, labels, tracking</b>Staff post it as they do today.</li>
+      <li><b>Printing cards or managing stock</b>Salons bring their own cards.</li>
+      <li><b>New voucher designs or scheduled sending</b>Separate requests (PID-17).</li>
+      <li><b>Salon pickup</b>On the OGV roadmap. Not a Penzone ask.</li>
+      <li><b>Changes to in-salon sale or redemption</b>The card works the way it does today.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <div>Source: <a href="https://app.notion.com/p/475f40f5755b44f38e17ab86a4c77e0f">Physical Gift Cards Online. Ask &amp; Q2 Delivery Plan</a> (Notion). Code facts checked against Memento, phorest-ecomm, phorest-me-backend, online-voucher-service and phorest-desktop-ember on 17 Nov 2026.</div>
+  <div>Illustrative serials and amounts.</div>
+</footer>
+</div>
+
+<script>
+(function () {
+  var C39 = {"0":"nnnwwnwnn","1":"wnnwnnnnw","2":"nnwwnnnnw","3":"wnwwnnnnn","4":"nnnwwnnnw","5":"wnnwwnnnn","6":"nnwwwnnnn","7":"nnnwnnwnw","8":"wnnwnnwnn","9":"nnwwnnwnn","A":"wnnnnwnnw","B":"nnwnnwnnw","C":"wnwnnwnnn","D":"nnnnwwnnw","E":"wnnnwwnnn","F":"nnwnwwnnn","G":"nnnnnwwnw","H":"wnnnnwwnn","I":"nnwnnwwnn","J":"nnnnwwwnn","K":"wnnnnnnww","L":"nnwnnnnww","M":"wnwnnnnwn","N":"nnnnwnnww","O":"wnnnwnnwn","P":"nnwnwnnwn","Q":"nnnnnnwww","R":"wnnnnnwwn","S":"nnwnnnwwn","T":"nnnnwnwwn","U":"wwnnnnnnw","V":"nwwnnnnnw","W":"wwwnnnnnn","X":"nwnnwnnnw","Y":"wwnnwnnnn","Z":"nwwnwnnnn","*":"nwnnwnwnn"};
+  function draw(cv) {
+    var code = "*" + cv.dataset.code + "*";
+    var ink = getComputedStyle(document.documentElement).getPropertyValue("--ink").trim() || "#17202b";
+    var units = 0;
+    for (var i = 0; i < code.length; i++) { var p = C39[code[i]]; for (var j = 0; j < 9; j++) units += p[j] === "w" ? 3 : 1; units += 1; }
+    var dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+    if (!w) return;
+    cv.width = w * dpr; cv.height = h * dpr;
+    var ctx = cv.getContext("2d"); ctx.scale(dpr, dpr); ctx.clearRect(0, 0, w, h);
+    var u = w / units, x = 0; ctx.fillStyle = ink;
+    for (var a = 0; a < code.length; a++) {
+      var pat = C39[code[a]];
+      for (var b = 0; b < 9; b++) { var bw = (pat[b] === "w" ? 3 : 1) * u; if (b % 2 === 0) ctx.fillRect(x, 0, bw, h); x += bw; }
+      x += u;
+    }
+  }
+  function all() { document.querySelectorAll("canvas.barcode").forEach(draw); }
+  all();
+  window.addEventListener("resize", all);
+  if (window.matchMedia) { var mq = window.matchMedia("(prefers-color-scheme: dark)"); if (mq.addEventListener) mq.addEventListener("change", all); }
+  new MutationObserver(all).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+})();
+</script>
