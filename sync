@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+here="$(cd "$(dirname "$0")" && pwd)"
+
+entries=$(awk '
+  /^## /       { in_section = ($0 == "## Other Repos"); next }
+  in_section && /Clone from/ {
+    path = $0; sub(/^.*\): /, "", path); sub(/\. .*/, "", path)
+    remote = $0; sub(/^.*Clone from /, "", remote); sub(/ if missing\.$/, "", remote)
+    print path "|" remote
+  }
+' "$here/AGENTS.md")
+
+paths=()
+while IFS='|' read -r path remote; do
+  dir="${path/#\~/$HOME}"
+  if [ ! -d "$dir/.git" ]; then
+    echo "cloning $remote → $dir"
+    git clone --quiet "$remote" "$dir"
+  fi
+  paths+=("$dir")
+done <<< "$entries"
+
+if ! command -v gitup >/dev/null; then
+  echo "gitup not installed: pipx install gitup" >&2
+  exit 1
+fi
+
+gitup --add "${paths[@]}" >/dev/null
+gitup "${paths[@]}"
