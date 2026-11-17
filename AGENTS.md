@@ -15,6 +15,7 @@ Run `./sync` to clone anything missing and fast-forward everything (via `gitup`)
 
 - phorest-ecomm (consumer ecomm monorepo: Next.js website + React Native branded app under `apps/`): ~/development/ecomm-team/repos/phorest-ecomm. Clone from git@github.com:phorest/phorest-ecomm.git if missing.
 - Memento (Phorest Cloud core Java backend; shared, not ecomm-owned): ~/development/ecomm-team/repos/Memento. Read its AGENTS.md before changing it. Clone from git@github.com:phorest/Memento.git if missing.
+- my-phorest-ember (salon owner web app, Ember Octane + GraphQL; contributed, not ecomm-owned — coordinate with the owning team): ~/development/ecomm-team/repos/my-phorest-ember. Clone from git@github.com:phorest/my-phorest-ember.git if missing.
 - online-voucher-service (online gift-voucher purchase and issuance, Ruby on Jets): ~/development/ecomm-team/repos/online-voucher-service. Read its CLAUDE.md before changing it. Clone from git@github.com:phorest/online-voucher-service.git if missing.
 - ecommerce-spree (Online Shop: retail product storefront on Spree): ~/development/ecomm-team/repos/ecommerce-spree. Read its CLAUDE.md before changing it. Clone from git@github.com:phorest/ecommerce-spree.git if missing.
 - phorest-me-backend (PHAB: online booking backend, Rails): ~/development/ecomm-team/repos/phorest-me-backend. Clone from git@github.com:phorest/phorest-me-backend.git if missing.
