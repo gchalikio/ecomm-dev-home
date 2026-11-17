@@ -11,6 +11,7 @@ Start sessions here. This repo holds no product code; it points at the Ecomm tea
 - Read code from the default branch (`git show origin/HEAD:<path>`; most repos use `master`, my-phorest-ember uses `main`). Never switch a checkout in `repos/` to
   read; people have work in progress there. Spikes go in a new worktree beside the repo.
 - Run `./sync` to clone anything missing and fast-forward everything.
+- Unfamiliar term (OGV, PHAB, serial, ShippingOrder, tress …)? Check `GLOSSARY.md`.
 
 Ownership source: [Notion → Ownership Catalogue](https://app.notion.com/p/b692748f5f084fb5addcb42cf23141a0) → Software Components, owner = Ecommerce Team.
 A few repos you already had cloned elsewhere (e.g. api-facade) point at their existing path; `./sync` handles any path.

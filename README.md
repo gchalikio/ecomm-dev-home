@@ -17,6 +17,7 @@ claude          # start sessions here, not inside a single repo
 
 | Path | What |
 |---|---|
+| `GLOSSARY.md` | Systems, domain words and ways of working, in one page |
 | `AGENTS.md` | The repo list (`## Other Repos`), and the instructions Claude reads first. `CLAUDE.md` imports it |
 | `repos/` | The clones, gitignored. Each keeps its own history, remote and `CLAUDE.md` |
 | `.claude/skills/shape-up` | The method: brief → read the code → approaches → design doc → team visual → clickable prototype → spike |
