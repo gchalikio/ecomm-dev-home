@@ -153,6 +153,24 @@ Watch: the desktop Online Store → Orders list queries every non-`NEW` shipping
 appear there too unless filtered out (small `phorest-desktop-ember` change, or a fulfilment-type/item-type filter on
 the Memento query).
 
+### 4b. Validity starts when the card ships
+
+The 12 months (or the salon's configured validity) runs from the day the card is **sent**, not the day it was paid
+for, so a card that waits in the fulfilment queue doesn't lose time. On **Mark as sent**, set the voucher's issue date
+to today and expiry to today + validity. No Memento change: `issueDate`/`expiryDate` are already mutable
+(`VoucherDataTransmuterImpl.mergeMutableProperties`) and api-facade's `updateVoucher` passes them through. Customer
+copy says "valid for 12 months from the day it ships"; the shipped email states the expiry date.
+
+### 4c. Messages
+
+| When | Who | What |
+|---|---|---|
+| Paid | Purchaser | Order confirmation: summary, what happens next, **no voucher code**. |
+| Paid | Salon | Existing online-voucher salon email, reworded for physical: "card to post". |
+| Paid | Recipient | Nothing. The card is the gift; an email would spoil it or leak a code. |
+| Card linked | Nobody | Internal step. |
+| Marked sent | Purchaser | "Your gift card has shipped": address, method, optional tracking, arrival estimate, expiry date. Staff can untick it. |
+
 ### 5. Redemption
 
 No change. The card's barcode is the voucher's serial, so the existing Voucher payment → calculator → scan flow finds it.
