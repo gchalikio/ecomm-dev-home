@@ -1,0 +1,186 @@
+<title>Ecomm Shape-up</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column; the day as a numbered path (it was a real sequence); links and skills as two quiet grids */
+:root {
+  --bg: #f5f6f8;
+  --surface: #ffffff;
+  --ink: #161d27;
+  --muted: #5a6575;
+  --line: #dde1e8;
+  --accent: #0f7b6c;
+  --accent-soft: #e1f2ee;
+  --gold: #a1660a;
+  --gold-soft: #fbf1df;
+  --code-bg: #eef0f4;
+  --font-display: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f141a; --surface: #171e27; --ink: #e7ecf2; --muted: #9ba7b6; --line: #2a3441;
+    --accent: #3fc4ae; --accent-soft: #12332f; --gold: #f0b65e; --gold-soft: #382a14; --code-bg: #1f2832; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f141a; --surface: #171e27; --ink: #e7ecf2; --muted: #9ba7b6; --line: #2a3441;
+  --accent: #3fc4ae; --accent-soft: #12332f; --gold: #f0b65e; --gold-soft: #382a14; --code-bg: #1f2832; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 48px 72px;
+}
+.wrap { max-width: 920px; margin: 0 auto; display: grid; gap: 56px; }
+h1, h2, h3 { font-family: var(--font-display); margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h1 { font-size: clamp(32px, 6vw, 50px); line-height: 1.05; }
+h2 { font-size: 24px; }
+h3 { font-size: 16px; }
+p { margin: 0; max-width: 66ch; }
+a { color: var(--accent); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+section { display: grid; gap: 18px; }
+.lede { font-size: 18px; color: var(--muted); line-height: 1.55; }
+code, .mono { font-family: var(--font-mono); font-size: 13px; }
+code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+
+header { display: grid; gap: 16px; }
+
+.path { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; counter-reset: s; }
+.path li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 16px; position: relative; padding-bottom: 22px; }
+.path li:last-child { padding-bottom: 0; }
+.path li::before { counter-increment: s; content: counter(s); width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); border: 1.5px solid var(--accent); color: var(--accent); font-family: var(--font-display); font-weight: 700; font-size: 14px; position: relative; z-index: 1; }
+.path li::after { content: ""; position: absolute; left: 15px; top: 34px; bottom: 0; width: 2px; background: var(--line); }
+.path li:last-child::after { display: none; }
+.path b { font-family: var(--font-display); font-size: 16px; font-weight: 600; display: block; margin-bottom: 2px; padding-top: 4px; }
+.path span { color: var(--muted); }
+
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.fact { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 6px; align-content: start; }
+.fact h3 { font-size: 15px; }
+.fact p { color: var(--muted); font-size: 14px; }
+
+.links { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.link { display: grid; gap: 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; text-decoration: none; color: var(--ink); align-content: start; }
+.link:hover { border-color: var(--accent); }
+.link .k { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+.link h3 { font-size: 16px; }
+.link p { font-size: 14px; color: var(--muted); }
+.link.local { cursor: default; }
+.link.local:hover { border-color: var(--line); }
+
+.term { background: var(--code-bg); border-radius: 10px; padding: 16px 18px; overflow-x: auto; }
+.term pre { margin: 0; font-family: var(--font-mono); font-size: 13.5px; line-height: 1.7; color: var(--ink); }
+.term .c { color: var(--muted); }
+.copy { justify-self: start; font-family: var(--font-body); font-size: 13px; font-weight: 500; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+
+.tree { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow-x: auto; }
+.tree table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 560px; }
+.tree td { padding: 11px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.tree tr:last-child td { border-bottom: 0; }
+.tree td:first-child { font-family: var(--font-mono); font-size: 13px; white-space: nowrap; color: var(--accent); width: 34%; }
+
+.next { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.next li { background: var(--gold-soft); border-radius: 10px; padding: 14px 16px; display: grid; gap: 2px; }
+.next b { font-weight: 600; }
+.next span { color: var(--muted); font-size: 14px; }
+
+footer { color: var(--muted); font-size: 13px; }
+</style>
+
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">Ecommerce team · handover</div>
+  <h1>Ecomm Shape-up</h1>
+  <p class="lede">In one session we went from "pull down the ecomm repos" to a designed, prototyped and spiked feature in the real salon app. This page is the kit to do it again yourselves.</p>
+</header>
+
+<section>
+  <div class="eyebrow">What we did</div>
+  <h2>From a Notion brief to a working spike</h2>
+  <ol class="path">
+    <li><div><b>Put every ecomm repo in one place</b><span>A home repo with the team's repos (from the Notion Ownership Catalogue) and one <code>./sync</code> to clone and fast-forward them all. Claude starts here and can read across all of them.</span></div></li>
+    <li><div><b>Read the code before designing</b><span>Took the Physical Gift Cards brief and checked it against Memento, phorest-ecomm, PHAB, api-facade and the Ember app. Three facts changed the plan.</span></div></li>
+    <li><div><b>Picked an approach together</b><span>Three real ways to link a physical card to a paid voucher, with costs. Chose the smallest one, swapping the serial, because it reuses the most.</span></div></li>
+    <li><div><b>Wrote it down and had it checked</b><span>A design doc, then a fresh agent read it as the engineer who'd build it and listed what it couldn't plan without. Most answers came straight from the code.</span></div></li>
+    <li><div><b>Made it visible</b><span>A one-page visual for the team, then a clickable prototype of the customer purchase and salon fulfilment flows, styled like the real screens.</span></div></li>
+    <li><div><b>Spiked it in the real app</b><span>The salon side running in my-phorest-ember on Mirage data: new badges, Awaiting card filter, a Physical Cards tab, Link card with the existing barcode scanner, Mark as sent, and the message log.</span></div></li>
+  </ol>
+</section>
+
+<section>
+  <div class="eyebrow">Why reading the code first matters</div>
+  <h2>Three things the brief didn't know</h2>
+  <div class="facts">
+    <div class="fact"><h3>The serial is the barcode</h3><p>Memento has no card number. Linking a card means replacing the serial: one guarded endpoint, not a new identifier everywhere.</p></div>
+    <div class="fact"><h3>The dependency had shipped</h3><p>Online gift card purchase (OGV) was already on master. The brief listed it as a risk.</p></div>
+    <div class="fact"><h3>Dates are editable</h3><p>"Valid for 12 months from the day it ships" needs no backend change. Mark as sent resets issue and expiry.</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">Open these</div>
+  <h2>The physical gift cards work</h2>
+  <div class="links">
+    <a class="link" href="https://claude.ai/artifact/HG3v8Ux4MrLKBks8wFm9Hz"><span class="k">Prototype</span><h3>Buy, fulfil, redeem</h3><p>Customer purchase (steps 1–5), the salon's Vouchers page and fulfilment (6–7), checkout redeem (8).</p></a>
+    <a class="link" href="https://claude.ai/artifact/D6dEcFb1s3nkUuUhhp1fUu"><span class="k">Team visual</span><h3>How it works</h3><p>Journey across customer, system and staff; the serial swap; what changes in each repo; open questions.</p></a>
+    <div class="link local"><span class="k">Design doc</span><h3>shape-ups/physical-gift-cards/design.md</h3><p>For whoever builds it: what exists today with file paths, the approach, each repo's changes, decisions and open questions.</p></div>
+    <div class="link local"><span class="k">Ember spike</span><h3>spike/physical-gift-cards</h3><p>my-phorest-ember on Mirage. Run it with the <code>run-locally</code> skill; log in as phorest@demo.ie, PIN 1111.</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">Get going</div>
+  <h2>Set it up on your machine</h2>
+  <div class="term"><pre id="setup"><span class="c"># one-off</span>
+pipx install gitup
+git clone &lt;ecomm-shape-up repo&gt; ~/development/ecomm-team
+cd ~/development/ecomm-team
+./sync
+
+<span class="c"># every time</span>
+claude
+<span class="c"># then: "shape up &lt;Notion link&gt;"</span></pre></div>
+  <button class="copy" id="copy-setup" type="button">Copy commands</button>
+  <div class="tree"><table>
+    <tr><td>AGENTS.md</td><td>The repo list and the rules Claude reads first. Add a repo by adding a line, then <code>./sync</code>.</td></tr>
+    <tr><td>.claude/skills/shape-up</td><td>The method above, as steps: brief, code, approaches, design doc, visual, prototype, spike.</td></tr>
+    <tr><td>.claude/skills/prototype</td><td>Clickable prototypes that look like phorest-ecomm and my-phorest-ember: real tokens, copy and screen structure.</td></tr>
+    <tr><td>.claude/skills/run-locally</td><td>Running my-phorest-ember for spikes and demos, and the setup errors we hit, with fixes.</td></tr>
+    <tr><td>shape-ups/</td><td>One folder per feature. Physical gift cards is the worked example.</td></tr>
+    <tr><td>repos/</td><td>The clones (gitignored). For how they wire together, ask for <code>ecomm:tress</code>.</td></tr>
+  </table></div>
+</section>
+
+<section>
+  <div class="eyebrow">Still to decide</div>
+  <h2>Before this goes wider</h2>
+  <ul class="next">
+    <li><b>A GitHub home for this repo</b><span>It's local today. Proposed: a private <code>phorest/ecomm-shape-up</code>.</span></li>
+    <li><b>The spike as a draft PR</b><span>my-phorest-ember belongs to another team. A draft PR marked "spike, not for merge" makes it easy to look at.</span></li>
+    <li><b>Physical cards open questions</b><span>Cancelling an order, Penzone's barcode format, shipping money on the purchase, keeping voucher orders out of the retail Orders list, which branch fulfils.</span></li>
+  </ul>
+</section>
+
+<footer>Made 17 Nov 2026. The prototype uses a placeholder salon and mocked payment; amounts in the Ember spike show in € because it runs on the Irish demo branch.</footer>
+</div>
+
+<script>
+(function () {
+  var btn = document.getElementById("copy-setup");
+  var pre = document.getElementById("setup");
+  btn.addEventListener("click", function () {
+    var text = pre.innerText;
+    var done = function () { btn.textContent = "Copied"; setTimeout(function () { btn.textContent = "Copy commands"; }, 1600); };
+    var fallback = function () { var r = document.createRange(); r.selectNodeContents(pre); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = "Selected: press Copy"; };
+    try { navigator.clipboard.writeText(text).then(done, fallback); } catch (e) { fallback(); }
+  });
+})();
+</script>

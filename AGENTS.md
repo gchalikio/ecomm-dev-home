@@ -1,15 +1,19 @@
-# Ecomm Team — Home Repo
+# Ecomm Shape-up — Home Repo
 
-Start sessions here. This repo holds no product code; it points at the Ecomm team's repos,
-which are cloned into `repos/` (gitignored). Each repo keeps its own history, remote and
-build commands — read its `CLAUDE.md` / `AGENTS.md` / `ai/` docs before changing it.
+Start sessions here. This repo holds no product code; it points at the Ecomm team's repos, which are cloned into
+`repos/` (gitignored). Each repo keeps its own history, remote and build commands. Read its `CLAUDE.md` / `AGENTS.md` /
+`ai/` docs before changing it.
 
-For how the repos wire together front-to-back (booking, vouchers, retail, infra), invoke the
-`ecomm:tress` skill from the `phorest/claude` marketplace. Don't copy tress content here.
+- For how the repos wire together front-to-back (booking, vouchers, retail, infra), invoke the `ecomm:tress` skill from
+  the `phorest/claude` marketplace. Don't copy tress content here.
+- To turn a brief into a design, prototype and spike, use the `shape-up` skill (`.claude/skills/`). Shaped-up features
+  live in `shape-ups/<topic>/`; `shape-ups/physical-gift-cards/` is the worked example.
+- Read code from the default branch (`git show origin/HEAD:<path>`; most repos use `master`, my-phorest-ember uses `main`). Never switch a checkout in `repos/` to
+  read; people have work in progress there. Spikes go in a new worktree beside the repo.
+- Run `./sync` to clone anything missing and fast-forward everything.
 
-Ownership source: Notion → Ownership Catalogue → Software Components, owner = Ecommerce Team.
-
-Run `./sync` to clone anything missing and fast-forward everything (via `gitup`).
+Ownership source: [Notion → Ownership Catalogue](https://app.notion.com/p/b692748f5f084fb5addcb42cf23141a0) → Software Components, owner = Ecommerce Team.
+A few repos you already had cloned elsewhere (e.g. api-facade) point at their existing path; `./sync` handles any path.
 
 ## Other Repos
 
