@@ -120,6 +120,26 @@ tr.chosen td:first-child { font-weight: 600; color: var(--accent); }
 .list.no li { border-left: 3px solid var(--muted); }
 .who { font-size: 12px; color: var(--muted); }
 
+.mocks { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+.mock { margin: 0; display: grid; gap: 12px; align-content: start; min-width: 0; }
+.mock figcaption { display: grid; gap: 2px; font-size: 14px; }
+.mock figcaption span { color: var(--muted); }
+.screen { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: grid; gap: 10px; overflow-x: auto; }
+.tabs { display: flex; gap: 16px; font-size: 13px; color: var(--muted); border-bottom: 1px solid var(--line); }
+.tabs span { padding-bottom: 8px; white-space: nowrap; }
+.tabs .on { color: var(--ink); font-weight: 600; border-bottom: 2px solid var(--accent); }
+.filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.f { font-size: 12px; border: 1px solid var(--line); border-radius: 6px; padding: 3px 8px; color: var(--muted); }
+.f.on { border-color: var(--warn); color: var(--warn); }
+table.mt { min-width: 0; border: 0; font-size: 12.5px; }
+table.mt th, table.mt td { padding: 7px 8px; }
+.b { font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 999px; white-space: nowrap; }
+.b.warn { background: var(--warn-soft); color: var(--warn); }
+.b.prim { background: var(--new-soft); color: var(--new); }
+.b.ok { background: var(--accent-soft); color: var(--accent); }
+.b.info { background: var(--bg); color: var(--muted); border: 1px solid var(--line); }
+.pc { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 13.5px; }
+.pc b { display: inline-block; width: 14px; }
 footer { font-size: 13px; color: var(--muted); display: grid; gap: 4px; }
 a { color: var(--accent); }
 a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -181,9 +201,9 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
       <div class="lane-label">Staff</div>
       <div class="cell"></div>
       <div class="cell"></div>
-      <div class="cell"><div class="card reuse"><b>Online Store → Orders</b>Paid order with address and shipping choice.<span class="where">phorest-desktop-ember</span></div></div>
-      <div class="cell"><div class="card new"><b>Link card</b>Scan or type the barcode on the order.<span class="where">phorest-desktop-ember</span></div></div>
-      <div class="cell"><div class="card reuse"><b>Mark sent</b>Pack, post, set status to SENT.<span class="where">phorest-desktop-ember</span></div></div>
+      <div class="cell"><div class="card reuse"><b>Vouchers page</b>Voucher shows <i>Awaiting card</i>, with address and shipping choice.<span class="where">my-phorest-ember</span></div></div>
+      <div class="cell"><div class="card new"><b>Link card</b>Scan with the existing barcode scanner. Badge → <i>Ready to post</i>.<span class="where">my-phorest-ember</span></div></div>
+      <div class="cell"><div class="card new"><b>Mark as sent</b>Pack and post. Voucher shows as Active.<span class="where">my-phorest-ember</span></div></div>
       <div class="cell"><div class="card"><b>Voucher payment</b>Calculator icon → scan card. No change.<span class="where">POS</span></div></div>
     </div>
   </div>
@@ -212,6 +232,7 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     </div>
   </div>
   <div class="rules">
+    <div class="rule"><h3>Status on the vouchers page</h3><span><b>Awaiting card</b> → <b>Ready to post</b> → <b>Active</b>. Same pattern as online store orders.</span></div>
     <div class="rule"><h3>Only online physical orders</h3>Sold ONLINE, with a shipping order on the purchase.</div>
     <div class="rule"><h3>Only while unspent</h3>Remaining balance equals original balance.</div>
     <div class="rule"><h3>Unique in the business</h3>Reuses the existing uniqueness check. A duplicate is a clear error.</div>
@@ -220,8 +241,43 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 </section>
 
 <section>
+  <div class="eyebrow">To test with staff</div>
+  <h2>Two ways to show physical cards on the Vouchers page</h2>
+  <p>Everything behind the list is the same for both: statuses, the voucher panel, Link card and Mark as sent. We build that first, then put both list layouts in front of staff.</p>
+  <div class="mocks">
+    <figure class="mock">
+      <figcaption><b>Option 1 · Existing Client vouchers list</b><span>Physical cards mixed in, new badges, an “Awaiting card” filter.</span></figcaption>
+      <div class="screen">
+        <div class="tabs"><span class="on">Client vouchers</span><span>Voucher campaigns</span></div>
+        <div class="filters"><span class="f">Client name</span><span class="f">Serial</span><span class="f check on">☑ Awaiting card</span><span class="f check">☐ Show used</span></div>
+        <table class="mt"><thead><tr><th>Serial</th><th>Client</th><th>Balance</th><th>Status</th></tr></thead><tbody>
+          <tr><td class="mono">V8K2Q7XM</td><td>Anna Weber</td><td>€50.00</td><td><span class="b warn">Awaiting card</span></td></tr>
+          <tr><td class="mono">4006381333931</td><td>Lukas Brandt</td><td>€100.00</td><td><span class="b prim">Ready to post</span></td></tr>
+          <tr><td class="mono">00418</td><td>Mia Schulz</td><td>€25.00</td><td><span class="b ok">Active</span></td></tr>
+          <tr><td class="mono">00397</td><td>Jonas Keller</td><td>€0.00</td><td><span class="b info">Used</span></td></tr>
+        </tbody></table>
+      </div>
+      <ul class="pc"><li><b>+</b> Nothing new to learn. One place for all vouchers.</li><li><b>−</b> No room for address or shipping in the row. Easy to miss without the filter.</li></ul>
+    </figure>
+    <figure class="mock">
+      <figcaption><b>Option 2 · New “Physical cards” tab</b><span>Order-style list of physical cards only, like the online store’s Orders.</span></figcaption>
+      <div class="screen">
+        <div class="tabs"><span>Client vouchers</span><span>Voucher campaigns</span><span class="on">Physical cards</span></div>
+        <div class="filters"><span class="f check on">Awaiting card</span><span class="f check">Ready to post</span><span class="f check">Sent</span></div>
+        <table class="mt"><thead><tr><th>Recipient</th><th>Amount</th><th>Shipping</th><th>Purchased</th><th>Status</th></tr></thead><tbody>
+          <tr><td>Anna Weber</td><td>€50.00</td><td>Standard</td><td>17 Nov</td><td><span class="b warn">Awaiting card</span></td></tr>
+          <tr><td>Paul Fischer</td><td>€75.00</td><td>Priority</td><td>17 Nov</td><td><span class="b warn">Awaiting card</span></td></tr>
+          <tr><td>Lukas Brandt</td><td>€100.00</td><td>Standard</td><td>16 Nov</td><td><span class="b prim">Ready to post</span></td></tr>
+        </tbody></table>
+      </div>
+      <ul class="pc"><li><b>+</b> A clear to-do list for a central fulfilment team. Priority orders stand out.</li><li><b>−</b> One more tab, and a list query that only shows physical cards.</li></ul>
+    </figure>
+  </div>
+</section>
+
+<section>
   <div class="eyebrow">What changes, by repo</div>
-  <h2>Four repos, two of them not ours</h2>
+  <h2>Five repos, three of them shared</h2>
   <div class="repos">
     <div class="repo">
       <span class="tag new">New work · Ecomm</span>
@@ -239,13 +295,19 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
       <span class="tag dep">Dependency</span>
       <div class="name">Memento</div>
       <div class="owner">Core / voucher owners</div>
-      <ul><li>Endpoint to replace a voucher's serial, with guards + audit</li><li>Physical-card shipping settings (or reuse retail's)</li></ul>
+      <ul><li>Endpoint to replace a voucher's serial, with guards + audit</li><li>New shipping order status: CARD_LINKED</li><li>Physical-card shipping settings (or reuse retail's)</li></ul>
+    </div>
+    <div class="repo">
+      <span class="tag dep">Contributed</span>
+      <div class="name">my-phorest-ember</div>
+      <div class="owner">Shared · Ecomm contributes</div>
+      <ul><li>New badges in the existing voucher status column</li><li>"Awaiting card" filter</li><li>Link card (existing scanner) + Mark as sent on the voucher panel</li></ul>
     </div>
     <div class="repo">
       <span class="tag dep">Dependency</span>
-      <div class="name">phorest-desktop-ember</div>
-      <div class="owner">Desktop owners</div>
-      <ul><li>Voucher orders in Online Store → Orders</li><li>"Link card" action on the order</li><li>Linked / not linked visible on the list</li></ul>
+      <div class="name">api-facade</div>
+      <div class="owner">GraphQL owners</div>
+      <ul><li>Physical-card details + status on the voucher type</li><li>Link card and mark-sent mutations</li></ul>
     </div>
   </div>
   <p class="who">Unchanged: online-voucher-service (digital stays as is until OGV replaces it), in-salon voucher sale, POS redemption.</p>
@@ -275,7 +337,7 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
       <li><b>Cancelling a physical order</b>The voucher exists from payment. Do we void it, refund it, or both?<span class="who">Product + finance</span></li>
       <li><b>Penzone's card barcodes</b>Format and length must fit the voucher serial.<span class="who">Penzone discovery</span></li>
       <li><b>Shipping money on the purchase</b>Shipping is charged but must never become voucher credit.<span class="who">Spike</span></li>
-      <li><b>Orders screen with voucher-only orders</b>It's built around retail products today.<span class="who">Spike + desktop owners</span></li>
+      <li><b>Keep voucher orders out of the retail Orders list</b>The desktop Online Store list shows every paid shipping order today.<span class="who">Spike + desktop owners</span></li>
       <li><b>Which branch fulfils</b>Can Penzone's central team fulfil for several locations?<span class="who">Product</span></li>
     </ul>
   </div>

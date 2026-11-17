@@ -31,7 +31,7 @@ journey. Success is an end-to-end service, not a "physical" radio button on a ch
 - **Two ways to spend the same money.** The customer must never receive a usable serial/barcode for a physical order —
   no voucher email, no serial on the confirmation. The card is the only thing that carries the voucher.
 - **Second sale at fulfilment.** Linking a card never takes a payment or creates a voucher.
-- **A parallel staff tool.** Staff work from the existing Online Store → Orders screen, not a new surface.
+- **A parallel staff tool.** Staff work from the existing Vouchers section, not a new surface.
 
 ## How it works today (verified in code)
 
@@ -54,15 +54,14 @@ journey. Success is an end-to-end service, not a "physical" radio button on a ch
   status NEW → PAID → SENT → DELIVERED / READY_FOR_PICKUP → COMPLETED, notifications). `ecommerce-spree` creates it via
   `Memento::CreateShippingOrder` after checkout and owns delivery fee settings (`phorest_ecommerce_settings`:
   `shipping_cost`, `free_delivery_threshold`, `free_delivery_enabled`).
-- **Staff surface exists.** `phorest-desktop-ember` Manager → Online Store → Orders lists shipping orders, shows
-  delivery/pickup details and payment, and has an order-status dropdown. Route requires `MANAGER_SETTINGS` and the
-  branch to be Stripe-connected or have `onlineStoreEnabled` — Stripe-connected voucher sellers pass.
+- **Staff surface exists.** `my-phorest-ember` Manager → Vouchers lists vouchers (serial filter, detail panel), and
+  checkout already scans voucher barcodes with the shared `{{barcode-scan}}` modifier. See §4.
 
 ## Approaches considered
 
 | | Approach | Trade-off |
 |---|---|---|
-| **A (chosen)** | Create the voucher at payment with a random serial and no email; attach a `ShippingOrder`; staff scan the card on the existing order screen and a new Memento endpoint **replaces the serial** with the card barcode. | Smallest change; reuses purchase, shipping order, Orders screen and redemption as-is. A random serial exists until linking (never shown to the customer). |
+| **A (chosen)** | Create the voucher at payment with a random serial and no email; attach a `ShippingOrder`; staff scan the card in the Vouchers section and a new Memento endpoint **replaces the serial** with the card barcode. | Smallest change; reuses purchase, shipping order, the barcode scanner and redemption as-is. A random serial exists until linking (never shown to the customer). |
 | B | Take payment, create only the shipping order; create the voucher when staff scan the card. | No serial mutation, but Memento must hold paid money with no voucher — a new "paid, not issued" concept and a hole in voucher liability reporting. More Memento work. |
 | C | Add a second barcode identifier on vouchers. | Cleanest model, but every voucher lookup (POS, desktop, reports) must search two fields. Most cross-team work. |
 
@@ -106,12 +105,54 @@ scanned barcode. Rules:
 
 Remove the "cannot be changed" assumption only on this path; general voucher updates keep serial immutable.
 
-### 4. Fulfilment — `phorest-desktop-ember`
+### 4. Fulfilment — `my-phorest-ember` Vouchers section (+ `api-facade`)
 
-Voucher orders appear in Online Store → Orders like retail orders. On the order detail, a voucher line gets a
-**Link card** action: scan or type the barcode → calls the Memento endpoint → shows the linked card number. Staff then
-set status to SENT using the existing dropdown. Orders awaiting a card should be easy to spot (e.g. linked/unlinked
-shown on the list) — builder's call on the exact treatment.
+Staff link cards where they already work with vouchers: Manager → Vouchers → Client vouchers. Verified in code:
+
+- `{{barcode-scan}}` (`app/modifiers/barcode-scan.js`) detects scanner keystrokes (<100ms apart, Enter-terminated) and
+  hands the barcode to a callback. Checkout voucher payment (`purchase/basket/voucher-payment`) and the calculator
+  keypad (`page/keypad/-type-voucher`) already use it to look vouchers up by serial.
+- The voucher list has a serial search filter; the detail panel (`components/vouchers/details`) shows the serial
+  (editable only for new vouchers) and already handles the `NON_UNIQUE_SERIAL` validation error.
+- Data path: my-phorest-ember → `api-facade` GraphQL (`src/vouchers`) → Memento. `UpdateVoucherInput` carries `serial`,
+  but Memento ignores it on update — so a dedicated mutation is needed.
+
+Decision: staff work from the **Vouchers page** in my-phorest-ember — not the desktop Online Store. Two list layouts
+are **to be tested with staff**; everything below the list (statuses, detail panel, Link card, Mark as sent,
+api-facade, Memento) is the same for both, so build that first and the list choice stays cheap:
+
+- **Option 1 — existing Client vouchers list.** Physical vouchers sit among all vouchers, with the new badges in the
+  existing status column and an "Awaiting card" filter.
+- **Option 2 — new "Physical cards" tab** beside Client vouchers / Voucher campaigns. An order-style list of physical
+  vouchers only, modelled on the online store's Orders list (recipient, amount, shipping choice, purchased, status),
+  defaulting to Awaiting card. Opens the same voucher detail panel.
+
+Statuses follow the ecomm online store's order pattern (`phorest-desktop-ember` `online-store/orders.js`: `PAID` →
+amber "Unfulfilled", `SENT`/`DELIVERED`/`COMPLETED` → green "Complete", via `ShippingOrder.status`). The existing
+status column (`components/vouchers/list/cell-status`, today ACTIVE/EXPIRED/USED/ARCHIVED derived client-side) gains:
+
+| Badge | Shown when | ShippingOrder status |
+|---|---|---|
+| **Awaiting card** (warning) | paid physical voucher, no card linked | `PAID` |
+| **Ready to post** (primary) | card linked, not sent | `CARD_LINKED` — **new** status value in Memento |
+| normal ACTIVE / USED / … | card sent | `SENT` |
+
+Changes:
+
+- **List:** the new badges in the existing status column, and an "Awaiting card" checkbox filter beside Show used /
+  This branch / Archived.
+- **Detail panel:** for a physical voucher, show recipient + delivery address + shipping choice. While awaiting,
+  a **Link card** field wired to `{{barcode-scan}}` (typing also works) submits a new `linkVoucherCard` mutation in
+  api-facade → the Memento serial endpoint (§3), which also moves the `ShippingOrder` to `CARD_LINKED` in the same
+  transaction. Reuse the existing non-unique-serial error display. Once linked, a **Mark as sent** action sets `SENT`.
+- **api-facade:** expose the physical-card details and shipping status on the voucher type (voucher → purchase →
+  `ShippingOrder`), plus the two mutations.
+
+Rejected: the desktop Online Store → Orders screen — built around retail products, and staff don't scan vouchers there.
+
+Watch: the desktop Online Store → Orders list queries every non-`NEW` shipping order, so voucher shipping orders will
+appear there too unless filtered out (small `phorest-desktop-ember` change, or a fulfilment-type/item-type filter on
+the Memento query).
 
 ### 5. Redemption
 
@@ -120,16 +161,16 @@ No change. The card's barcode is the voucher's serial, so the existing Voucher p
 ## Constraints
 
 - Vouchers are money: balance integrity, no duplicate credit, audit everything, no PII in logs (tress guardrails).
-- Memento and `phorest-desktop-ember` are not Ecomm-owned. The serial endpoint and the Orders screen change need their
-  owners' agreement and capacity, booked in Q1 2027.
+- Memento, `api-facade` and `my-phorest-ember` are not Ecomm-owned (Ecomm contributes to my-phorest-ember). The serial
+  endpoint, mutation and Vouchers-section change need their owners' agreement and capacity, booked in Q1 2027.
 - Payment idempotency: a retried or failed payment must not create two purchases/vouchers/shipping orders.
 
 ## Risks
 
 - **OGV must land before or with this.** If OGV slips, physical cards slip with it. Mitigation: build the Memento
   endpoint and desktop Link card action first — they don't depend on which purchase site calls them.
-- **Orders screen gating.** Salons not Stripe-connected and without the online store enabled are redirected to
-  onboarding. Fine for Stripe voucher sellers; confirm for Penzone.
+- **Vouchers section permission.** Needs `vouchers.view`; linking should need an edit-level voucher permission —
+  confirm Penzone's central team has it.
 - **Random serial before linking.** Staff could find and redeem it in-salon before the card is linked. Low risk; the
   unredeemed check on linking prevents a linked card ever carrying a partly spent balance silently.
 
@@ -143,5 +184,5 @@ No change. The card's barcode is the voucher's serial, so the existing Voucher p
 
 ## Left to the builder
 
-Endpoint naming and payloads, where settings live (see §2), list/detail UI treatment for linked vs unlinked, test
+Endpoint/mutation naming and payloads, where settings live (see §2), list/detail UI treatment for linked vs unlinked, how "sent" is recorded (§4), test
 strategy, and rollout flag naming.

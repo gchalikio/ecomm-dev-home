@@ -27,6 +27,8 @@ Run `./sync` to clone anything missing and fast-forward everything (via `gitup`)
 - google-booking-service (syncs booking data to Google for Maps "Book now"): ~/development/ecomm-team/repos/google-booking-service. Clone from git@github.com:phorest/google-booking-service.git if missing.
 - phorest-planner (online booking planner rules engine): ~/development/ecomm-team/repos/phorest-planner. Read its CLAUDE.md before changing it. Clone from git@github.com:phorest/phorest-planner.git if missing.
 - client-loyalty-service (client loyalty, Micronaut): ~/development/ecomm-team/repos/client-loyalty-service. Clone from git@github.com:phorest/client-loyalty-service.git if missing.
+- api-facade (GraphQL gateway between my-phorest-ember and Memento; not ecomm-owned): ~/development/api-facade. Clone from git@github.com:phorest/api-facade.git if missing.
+- phorest-desktop-ember (desktop manager app incl. retail Online Store → Orders; not ecomm-owned): ~/development/ecomm-team/repos/phorest-desktop-ember. Clone from git@github.com:phorest/phorest-desktop-ember.git if missing.
 
 ## Maintenance Repos (not synced)
 
