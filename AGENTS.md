@@ -1,7 +1,7 @@
 # Ecomm Team — Home Repo
 
 Start sessions here. This repo holds no product code; it points at the Ecomm team's repos,
-which live as siblings in `~/development`. Each repo keeps its own history, remote and
+which are cloned into `repos/` (gitignored). Each repo keeps its own history, remote and
 build commands — read its `CLAUDE.md` / `AGENTS.md` / `ai/` docs before changing it.
 
 For how the repos wire together front-to-back (booking, vouchers, retail, infra), invoke the
@@ -13,23 +13,23 @@ Run `./sync` to clone anything missing and fast-forward everything (via `gitup`)
 
 ## Other Repos
 
-- phorest-ecomm (consumer ecomm monorepo: Next.js website + React Native branded app under `apps/`): ~/development/phorest-ecomm. Clone from git@github.com:phorest/phorest-ecomm.git if missing.
-- Memento (Phorest Cloud core Java backend; shared, not ecomm-owned): ~/development/Memento. Read its AGENTS.md before changing it. Clone from git@github.com:phorest/Memento.git if missing.
-- online-voucher-service (online gift-voucher purchase and issuance, Ruby on Jets): ~/development/online-voucher-service. Read its CLAUDE.md before changing it. Clone from git@github.com:phorest/online-voucher-service.git if missing.
-- ecommerce-spree (Online Shop: retail product storefront on Spree): ~/development/ecommerce-spree. Read its CLAUDE.md before changing it. Clone from git@github.com:phorest/ecommerce-spree.git if missing.
-- phorest-me-backend (PHAB: online booking backend, Rails): ~/development/phorest-me-backend. Clone from git@github.com:phorest/phorest-me-backend.git if missing.
-- memento-api-facade (Ruby gem wrapping the Memento API, used by the Rails apps): ~/development/memento-api-facade. Clone from git@github.com:phorest/memento-api-facade.git if missing.
-- online-booking-frontend-bootstrap (Sinatra app that bootstraps the online booking frontend): ~/development/online-booking-frontend-bootstrap. Clone from git@github.com:phorest/online-booking-frontend-bootstrap.git if missing.
-- online-bookings-widget (embeddable booking widget, webpack): ~/development/online-bookings-widget. Clone from git@github.com:phorest/online-bookings-widget.git if missing.
-- online-booking-admin-frontend (admin UI for online booking, Rails): ~/development/online-booking-admin-frontend. Clone from git@github.com:phorest/online-booking-admin-frontend.git if missing.
-- phorest-confirmation (appointment confirmation web app, Sinatra): ~/development/phorest-confirmation. Clone from git@github.com:phorest/phorest-confirmation.git if missing.
-- google-booking-service (syncs booking data to Google for Maps "Book now"): ~/development/google-booking-service. Clone from git@github.com:phorest/google-booking-service.git if missing.
-- phorest-planner (online booking planner rules engine): ~/development/phorest-planner. Read its CLAUDE.md before changing it. Clone from git@github.com:phorest/phorest-planner.git if missing.
-- client-loyalty-service (client loyalty, Micronaut): ~/development/client-loyalty-service. Clone from git@github.com:phorest/client-loyalty-service.git if missing.
+- phorest-ecomm (consumer ecomm monorepo: Next.js website + React Native branded app under `apps/`): ~/development/ecomm-team/repos/phorest-ecomm. Clone from git@github.com:phorest/phorest-ecomm.git if missing.
+- Memento (Phorest Cloud core Java backend; shared, not ecomm-owned): ~/development/ecomm-team/repos/Memento. Read its AGENTS.md before changing it. Clone from git@github.com:phorest/Memento.git if missing.
+- online-voucher-service (online gift-voucher purchase and issuance, Ruby on Jets): ~/development/ecomm-team/repos/online-voucher-service. Read its CLAUDE.md before changing it. Clone from git@github.com:phorest/online-voucher-service.git if missing.
+- ecommerce-spree (Online Shop: retail product storefront on Spree): ~/development/ecomm-team/repos/ecommerce-spree. Read its CLAUDE.md before changing it. Clone from git@github.com:phorest/ecommerce-spree.git if missing.
+- phorest-me-backend (PHAB: online booking backend, Rails): ~/development/ecomm-team/repos/phorest-me-backend. Clone from git@github.com:phorest/phorest-me-backend.git if missing.
+- memento-api-facade (Ruby gem wrapping the Memento API, used by the Rails apps): ~/development/ecomm-team/repos/memento-api-facade. Clone from git@github.com:phorest/memento-api-facade.git if missing.
+- online-booking-frontend-bootstrap (Sinatra app that bootstraps the online booking frontend): ~/development/ecomm-team/repos/online-booking-frontend-bootstrap. Clone from git@github.com:phorest/online-booking-frontend-bootstrap.git if missing.
+- online-bookings-widget (embeddable booking widget, webpack): ~/development/ecomm-team/repos/online-bookings-widget. Clone from git@github.com:phorest/online-bookings-widget.git if missing.
+- online-booking-admin-frontend (admin UI for online booking, Rails): ~/development/ecomm-team/repos/online-booking-admin-frontend. Clone from git@github.com:phorest/online-booking-admin-frontend.git if missing.
+- phorest-confirmation (appointment confirmation web app, Sinatra): ~/development/ecomm-team/repos/phorest-confirmation. Clone from git@github.com:phorest/phorest-confirmation.git if missing.
+- google-booking-service (syncs booking data to Google for Maps "Book now"): ~/development/ecomm-team/repos/google-booking-service. Clone from git@github.com:phorest/google-booking-service.git if missing.
+- phorest-planner (online booking planner rules engine): ~/development/ecomm-team/repos/phorest-planner. Read its CLAUDE.md before changing it. Clone from git@github.com:phorest/phorest-planner.git if missing.
+- client-loyalty-service (client loyalty, Micronaut): ~/development/ecomm-team/repos/client-loyalty-service. Clone from git@github.com:phorest/client-loyalty-service.git if missing.
 
 ## Maintenance Repos (not synced)
 
-Owned but in maintenance. Clone on demand only.
+Owned but in maintenance. Clone on demand into `repos/` only.
 
 - rn-branded-app (old branded app, 467MB): git@github.com:phorest/rn-branded-app.git
 - phorest-me-frontend (old online booking frontend): git@github.com:phorest/phorest-me-frontend.git
