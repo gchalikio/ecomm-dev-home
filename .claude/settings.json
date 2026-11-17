@@ -1,0 +1,13 @@
+{
+  "extraKnownMarketplaces": {
+    "phorest-plugins": {
+      "source": {
+        "source": "github",
+        "repo": "phorest/claude"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "ecomm@phorest-plugins": true
+  }
+}

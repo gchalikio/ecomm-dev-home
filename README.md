@@ -26,7 +26,7 @@ claude          # start sessions here, not inside a single repo
 | `shape-ups/` | One folder per shaped-up feature. Start with `physical-gift-cards/` |
 | `share/` | Standalone pages anyone can open in a browser: `handover.html` first. Regenerate with `tools/export-pages` |
 
-For how the repos wire together, ask for `ecomm:tress` (phorest/claude marketplace). This repo doesn't copy that map; it points at it.
+For how the repos wire together, ask for `ecomm:tress`. It's the `ecomm` plugin from the `phorest/claude` marketplace, and `.claude/settings.json` here prompts you to install it the first time you run `claude` in this folder. This repo doesn't copy that map; it points at it.
 
 ## Adding a repo
 
