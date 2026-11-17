@@ -17,6 +17,7 @@ claude          # start sessions here, not inside a single repo
 
 | Path | What |
 |---|---|
+| `ONBOARDING.md` | The guided walkthrough Claude runs for a new teammate: setup, tour, worked example, then shaping up something of theirs |
 | `GLOSSARY.md` | Systems, domain words and ways of working, in one page |
 | `AGENTS.md` | The repo list (`## Other Repos`), and the instructions Claude reads first. `CLAUDE.md` imports it |
 | `repos/` | The clones, gitignored. Each keeps its own history, remote and `CLAUDE.md` |
